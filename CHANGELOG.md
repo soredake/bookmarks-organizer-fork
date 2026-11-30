@@ -1,9 +1,27 @@
 ### Version 4.2.0 (TBD)
 
+#### Bugfixes
+
+- fixed link checks that reported every reachable bookmark as a network error because a leftover `resolve()` call threw
+  on every successful request
+- fixed the results screen hiding the complete result list when every finding was a network, timeout or HTTP error,
+  because those findings were never counted
+- fixed the confirmation dialog keeping a key handler that blocked typing into the search field and never resolving when
+  the dialog was dismissed
+- fixed the search filter crashing on characters that are special in regular expressions
+- fixed editing a duplicate bookmark crashing when its folder path was unavailable
+- fixed deleting a bookmark driving the checked counter below zero and leaving the error and warning counters stale
+- fixed the "Stop" button discarding the final result once it arrived
+- fixed favicon-loading tabs staying open when the background script restarted mid-check
+
 #### Enhancements
 
 - worked around a Firefox bug that caused a missing menu item in the tools menu under certain circumstances, fixes
   [#240](https://github.com/cadeyrn/bookmarks-organizer/issues/240)
+- result links now only open http, https, ftp and place URLs, and action links are keyboard reachable
+- the "Load favicons" option now warns that the tabs it opens load with your cookies and logins
+- the tools menu entry is created once and recreated automatically when Firefox reports it missing
+- added a unit test suite and run linting and tests before every build
 
 #### Code Quality
 
