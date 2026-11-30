@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Check stopped. Showing results collected so far."
   },
+  "check_stopping": {
+    "message": "Stopping…"
+  },
   "close_overlay": {
     "message": "Close"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Confirmation"
   },
   "edit_bookmark": {
     "message": "Edit bookmark"
@@ -270,6 +276,6 @@
     "message": "Load favicons into Firefox"
   },
   "option_load_favicons_description": {
-    "message": "When enabled, checks visit bookmarks in inactive tabs so Firefox can cache their favicons. This may add entries to browsing history."
+    "message": "When enabled, bookmarks are visited in inactive tabs so Firefox can cache their favicons. These tabs load with your cookies and logins, can run page scripts, and may add entries to your browsing history."
   }
 }

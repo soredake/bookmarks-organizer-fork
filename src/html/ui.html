@@ -42,7 +42,7 @@
         <img src="../images/fox.png" alt="Firefox" />
       </a>
       <div id="hint" class="hidden">
-        <span id="hint-close-button" class="close" data-i18n-title="close_overlay">&times;</span>
+        <span id="hint-close-button" class="close" role="button" tabindex="0" data-i18n-title="close_overlay" data-i18n-aria-label="close_overlay">&times;</span>
         <div class="notice" data-i18n="greeting"></div>
         <div class="content" data-i18n="intro_check"></div>
       </div>
@@ -68,8 +68,8 @@
             </div>
           </div>
           <div id="mass-actions">
-            <a href="#" id="repair-all-redirects" class="hidden" data-i18n="action_repair_all_redirects"></a>
-            <a href="#" id="delete-all-bookmarks-with-errors" class="hidden" data-i18n="action_delete_all_bookmarks_with_errors"></a>
+            <a href="#" id="repair-all-redirects" class="hidden" role="button" data-i18n="action_repair_all_redirects"></a>
+            <a href="#" id="delete-all-bookmarks-with-errors" class="hidden" role="button" data-i18n="action_delete_all_bookmarks_with_errors"></a>
           </div>
         </div>
         <div id="results"></div>
@@ -104,12 +104,12 @@
     <div class="bounce2"></div>
     <div class="bounce3"></div>
   </div>
-  <div id="modal-dialog" class="modal-dialog hidden">
+  <div id="modal-dialog" class="modal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-content">
       <div class="modal-header">
         <div class="clearfix">
-          <span id="close-button" class="close" data-i18n-title="close_overlay">&times;</span>
-          <div data-i18n="edit_bookmark"></div>
+          <span id="close-button" class="close" role="button" tabindex="0" data-i18n-title="close_overlay" data-i18n-aria-label="close_overlay">&times;</span>
+          <div id="modal-title" data-i18n="edit_bookmark"></div>
         </div>
       </div>
       <div class="modal-body">
@@ -130,11 +130,11 @@
       <div class="modal-footer"></div>
     </div>
   </div>
-  <div id="confirm-dialog" class="modal-dialog confirm-dialog hidden">
+  <div id="confirm-dialog" class="modal-dialog confirm-dialog hidden" role="alertdialog" aria-modal="true" data-i18n-aria-label="confirmation_title">
     <div class="modal-content">
       <div class="modal-header">
         <div class="clearfix">
-          <span id="confirm-close-button" class="close" data-i18n-title="close_overlay">&times;</span>
+          <span id="confirm-close-button" class="close" role="button" tabindex="0" data-i18n-title="close_overlay" data-i18n-aria-label="close_overlay">&times;</span>
           <div>&nbsp;</div>
         </div>
       </div>

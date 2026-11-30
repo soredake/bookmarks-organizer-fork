@@ -5,6 +5,10 @@
 const DELAY_SPINNER_TIMEOUT = 500;
 const HEADER_SWITCH_POSITION = 100;
 const MIN_PROGRESS = 0.01;
+const STOP_FALLBACK_DELAY_IN_MS = 10000;
+const HTTP_ERROR_STATUS = 400;
+const HTTP_STATUS_UPPER_BOUND = 600;
+const SAFE_LINK_PROTOCOLS = ['http:', 'https:', 'ftp:', 'place:'];
 const elBody = document.querySelector('body');
 const elBookmarksErrors = document.getElementById('bookmarks-errors');
 const elBookmarksWarnings = document.getElementById('bookmarks-warnings');
@@ -49,6 +53,13 @@ const ui = {
 
   /** @type {?string} */
   checkId : null,
+
+  /**
+   * Timer that finishes the UI if the background never confirms a stop request.
+   *
+   * @type {?number}
+   */
+  stopFallbackTimer : null,
 
   /**
    * Disables confirmation messages. It defaults to false and can be changed in the add-on's settings.
@@ -230,49 +241,85 @@ const ui = {
    */
   confirm (msg) {
     const modal = document.getElementById('confirm-dialog');
-    modal.classList.remove('hidden');
-
     const elMessage = document.getElementById('confirm-message');
+    const closeButton = document.getElementById('confirm-close-button');
+    const cancelButton = document.getElementById('btn-cancel');
+    const submitButton = document.getElementById('btn-confirm');
+    const previouslyFocused = document.activeElement;
+
+    modal.classList.remove('hidden');
     elMessage.textContent = msg;
 
-    const hideModal = () => {
-      modal.classList.add('hidden');
-    };
-
     return new Promise((resolve) => {
-      window.onkeydown = function (e) {
-        e.preventDefault();
+      let settled = false;
+      let finish = null;
 
+      const onCancel = () => {
+        finish(false);
+      };
+
+      const onConfirm = () => {
+        finish(true);
+      };
+
+      const onModalClick = (e) => {
+        if (e.target === modal) {
+          finish(false);
+        }
+      };
+
+      const onKeydown = (e) => {
         if (e.key === 'Escape') {
-          hideModal();
+          e.preventDefault();
+          finish(false);
         }
         else if (e.key === 'Enter') {
-          hideModal();
-          resolve();
+          e.preventDefault();
+          finish(true);
+        }
+        else if (e.key === 'Tab') {
+          const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusable.length === 0) {
+            return;
+          }
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+          else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       };
 
-      window.onclick = function (e) {
-        if (e.target === modal) {
-          hideModal();
+      finish = (confirmed) => {
+        if (settled) {
+          return;
         }
+        settled = true;
+        window.removeEventListener('keydown', onKeydown, true);
+        modal.removeEventListener('click', onModalClick);
+        closeButton.removeEventListener('click', onCancel);
+        cancelButton.removeEventListener('click', onCancel);
+        submitButton.removeEventListener('click', onConfirm);
+        modal.classList.add('hidden');
+
+        if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+          previouslyFocused.focus();
+        }
+
+        resolve(confirmed);
       };
 
-      const closeButton = document.getElementById('confirm-close-button');
-      closeButton.onclick = function () {
-        hideModal();
-      };
-
-      const cancelButton = document.getElementById('btn-cancel');
-      cancelButton.onclick = function () {
-        hideModal();
-      };
-
-      const submitButton = document.getElementById('btn-confirm');
-      submitButton.onclick = function () {
-        hideModal();
-        resolve();
-      };
+      window.addEventListener('keydown', onKeydown, true);
+      modal.addEventListener('click', onModalClick);
+      closeButton.addEventListener('click', onCancel);
+      cancelButton.addEventListener('click', onCancel);
+      submitButton.addEventListener('click', onConfirm);
+      submitButton.focus();
     });
   },
 
@@ -315,11 +362,30 @@ const ui = {
       elHint.classList.add('hidden');
     };
 
-    window.onkeydown = function (e) {
-      if (e.key === 'Escape') {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target instanceof Element ? e.target.closest('[data-action], #mass-actions a, .close') : null;
+        if (target) {
+          e.preventDefault();
+          target.click();
+        }
+
+        return;
+      }
+
+      if (e.key !== 'Escape') {
+        return;
+      }
+
+      const modalOpen = ['modal-dialog', 'confirm-dialog'].some((id) => {
+        const modal = document.getElementById(id);
+
+        return modal && !modal.classList.contains('hidden');
+      });
+      if (!modalOpen) {
         elHint.classList.add('hidden');
       }
-    };
+    });
 
     if (!ui.hasRestoredState) {
       setTimeout(() => {
@@ -377,9 +443,16 @@ const ui = {
    */
   stopCheck () {
     elStopButton.disabled = true;
+    elCheckStatus.textContent = browser.i18n.getMessage('check_stopping') || 'Stopping…';
+    elCheckStatus.classList.remove('hidden');
+
     browser.runtime.sendMessage({ message : 'stop' }).catch(() => null);
 
-    ui.finishPartialCheck(null, true);
+    // The background finishes the check itself, but a dead background context must not leave the UI stuck.
+    clearTimeout(ui.stopFallbackTimer);
+    ui.stopFallbackTimer = setTimeout(() => {
+      ui.finishPartialCheck(null, true);
+    }, STOP_FALLBACK_DELAY_IN_MS);
   },
 
   /**
@@ -398,6 +471,8 @@ const ui = {
       return;
     }
 
+    clearTimeout(ui.stopFallbackTimer);
+    ui.stopFallbackTimer = null;
     ui.handleResponse({
       message : 'finished',
       mode : ui.mode,
@@ -451,6 +526,8 @@ const ui = {
     else if (response.message === 'started') {
       ui.checkId = response.checkId || null;
       ui.partialBookmarks = [];
+      clearTimeout(ui.stopFallbackTimer);
+      ui.stopFallbackTimer = null;
       elCheckStatus.classList.add('hidden');
       elCheckStatus.textContent = '';
       elButton.classList.add('hidden');
@@ -532,6 +609,8 @@ const ui = {
       }
       ui.checkId = null;
       ui.disableConfirmations = response.disableConfirmations;
+      clearTimeout(ui.stopFallbackTimer);
+      ui.stopFallbackTimer = null;
       ui.showStoppedStatus(response.stopped);
 
       if (Number.isInteger(response.totalBookmarks)) {
@@ -578,11 +657,12 @@ const ui = {
         ui.showRemoveAllBrokenBtn = true;
       }
 
-      if (response.debug.length === 0) {
+      const debugEntries = Array.isArray(response.debug) ? response.debug : [];
+      if (debugEntries.length === 0) {
         ui.showDebugOutput = false;
       }
       else {
-        elDebugOutput.textContent = JSON.stringify(response.debug, null, 2);
+        elDebugOutput.textContent = JSON.stringify(debugEntries, null, 2);
         ui.showDebugOutput = true;
       }
 
@@ -617,12 +697,16 @@ const ui = {
     else if (response.message === 'update-listitem') {
       const listItem = document.getElementById(response.bookmarkId);
 
+      if (!listItem) {
+        return;
+      }
+
       if (response.mode === 'duplicate') {
         const title = browser.i18n.getMessage('bookmark_name') + ': ' + response.title;
-        const path = browser.i18n.getMessage('bookmark_path') + ': ' + response.path.join(' / ');
+        const path = Array.isArray(response.path) ? response.path.join(' / ') : '';
 
         listItem.getElementsByClassName('name')[0].textContent = title;
-        listItem.getElementsByClassName('url')[0].textContent = path;
+        listItem.getElementsByClassName('url')[0].textContent = browser.i18n.getMessage('bookmark_path') + ': ' + path;
       }
       else {
         response.bookmark.status = STATUS.UNKNOWN;
@@ -756,9 +840,7 @@ const ui = {
     const elUrlText = document.createTextNode(url);
     const elUrl = template.querySelector('.url');
     elUrl.appendChild(elUrlText);
-    elUrl.setAttribute('href', url);
-    elUrl.setAttribute('target', '_blank');
-    elUrl.setAttribute('rel', 'noopener');
+    ui.setSafeLink(elUrl, url);
     elListItem.appendChild(elUrl);
 
     const elDuplicatesList = document.createElement('ul');
@@ -775,7 +857,7 @@ const ui = {
       elDuplicateName.textContent = browser.i18n.getMessage('bookmark_name') + ': ' + duplicate.title;
       elDuplicate.appendChild(elDuplicateName);
 
-      let duplicatePath = duplicate.path.join(' / ');
+      let duplicatePath = Array.isArray(duplicate.path) ? duplicate.path.join(' / ') : '';
       if (!duplicatePath) {
         duplicatePath = '/';
       }
@@ -788,25 +870,21 @@ const ui = {
       const elActionButtons = document.createElement('div');
       elActionButtons.classList.add('action-buttons');
 
-      const elEditButtonText = document.createTextNode(browser.i18n.getMessage('bookmark_action_edit'));
-      const elEditButton = document.createElement('a');
-      elEditButton.appendChild(elEditButtonText);
-      elEditButton.setAttribute('data-id', duplicate.id);
-      elEditButton.setAttribute('data-action', 'edit');
-      elEditButton.setAttribute('data-name', duplicate.title);
-      elEditButton.setAttribute('data-url', duplicate.url);
-      elEditButton.setAttribute('data-mode', 'duplicate');
-      elEditButton.setAttribute('href', '#');
+      const elEditButton = ui.createActionButton(browser.i18n.getMessage('bookmark_action_edit'), {
+        'data-id' : duplicate.id,
+        'data-action' : 'edit',
+        'data-name' : duplicate.title,
+        'data-url' : duplicate.url,
+        'data-mode' : 'duplicate'
+      });
       elActionButtons.appendChild(elEditButton);
 
-      const elDeleteButtonText = document.createTextNode(browser.i18n.getMessage('bookmark_action_delete'));
-      const elDeleteButton = document.createElement('a');
-      elDeleteButton.appendChild(elDeleteButtonText);
-      elDeleteButton.setAttribute('data-id', duplicate.id);
-      elDeleteButton.setAttribute('data-action', 'delete');
-      elDeleteButton.setAttribute('data-confirmation', 'true');
-      elDeleteButton.setAttribute('data-confirmation-msg', browser.i18n.getMessage('bookmark_confirmation_delete'));
-      elDeleteButton.setAttribute('href', '#');
+      const elDeleteButton = ui.createActionButton(browser.i18n.getMessage('bookmark_action_delete'), {
+        'data-id' : duplicate.id,
+        'data-action' : 'delete',
+        'data-confirmation' : 'true',
+        'data-confirmation-msg' : browser.i18n.getMessage('bookmark_confirmation_delete')
+      });
       elActionButtons.appendChild(elDeleteButton);
 
       elDuplicate.appendChild(elActionButtons);
@@ -880,9 +958,7 @@ const ui = {
       const elUrlText = document.createTextNode(bookmark.url);
       const elUrl = template.querySelector('.url');
       elUrl.appendChild(elUrlText);
-      elUrl.setAttribute('href', bookmark.url);
-      elUrl.setAttribute('target', '_blank');
-      elUrl.setAttribute('rel', 'noopener');
+      ui.setSafeLink(elUrl, bookmark.url);
 
       if (bookmark.directRequestResult) {
         const elDirectRequestResult = template.querySelector('.direct-request-result');
@@ -908,7 +984,9 @@ const ui = {
             li.classList.add('unknown');
             break;
           default:
-            // do nothing
+            if (bookmark.status >= HTTP_ERROR_STATUS && bookmark.status < HTTP_STATUS_UPPER_BOUND) {
+              li.classList.add('error');
+            }
         }
       }
       else {
@@ -917,59 +995,48 @@ const ui = {
 
       const elActionButtons = template.querySelector('.action-buttons');
 
-      const elEditButtonText = document.createTextNode(browser.i18n.getMessage('bookmark_action_edit'));
-      const elEditButton = document.createElement('a');
-      elEditButton.appendChild(elEditButtonText);
-      elEditButton.setAttribute('data-id', bookmark.id);
-      elEditButton.setAttribute('data-action', 'edit');
-      elEditButton.setAttribute('data-name', bookmark.title);
-      elEditButton.setAttribute('data-url', bookmark.url);
-      elEditButton.setAttribute('data-mode', 'default');
-      elEditButton.setAttribute('href', '#');
+      const elEditButton = ui.createActionButton(browser.i18n.getMessage('bookmark_action_edit'), {
+        'data-id' : bookmark.id,
+        'data-action' : 'edit',
+        'data-name' : bookmark.title,
+        'data-url' : bookmark.url,
+        'data-mode' : 'default'
+      });
       elActionButtons.appendChild(elEditButton);
 
       if (bookmark.status && bookmark.status === STATUS.REDIRECT) {
         const elNewUrlText = document.createTextNode(bookmark.newUrl);
         const elNewUrl = template.querySelector('.new-url');
         elNewUrl.appendChild(elNewUrlText);
-        elNewUrl.setAttribute('href', bookmark.newUrl);
-        elNewUrl.setAttribute('target', '_blank');
-        elNewUrl.setAttribute('rel', 'noopener');
+        ui.setSafeLink(elNewUrl, bookmark.newUrl);
 
-        const elRepairRedirectButtonText = document.createTextNode(
-          browser.i18n.getMessage('bookmark_action_repair_redirect')
+        const elRepairRedirectButton = ui.createActionButton(
+          browser.i18n.getMessage('bookmark_action_repair_redirect'),
+          {
+            'data-id' : bookmark.id,
+            'data-action' : 'repair-redirect',
+            'data-confirmation' : 'true',
+            'data-confirmation-msg' : browser.i18n.getMessage('bookmark_confirmation_repair_redirect'),
+            'data-new-url' : bookmark.newUrl
+          }
         );
-        const elRepairRedirectButton = document.createElement('a');
-        elRepairRedirectButton.appendChild(elRepairRedirectButtonText);
-        elRepairRedirectButton.setAttribute('data-id', bookmark.id);
-        elRepairRedirectButton.setAttribute('data-action', 'repair-redirect');
-        elRepairRedirectButton.setAttribute('data-confirmation', 'true');
-        elRepairRedirectButton.setAttribute(
-          'data-confirmation-msg', browser.i18n.getMessage('bookmark_confirmation_repair_redirect')
-        );
-        elRepairRedirectButton.setAttribute('data-new-url', bookmark.newUrl);
-        elRepairRedirectButton.setAttribute('href', '#');
         elActionButtons.appendChild(elRepairRedirectButton);
       }
 
-      const elDeleteButtonText = document.createTextNode(browser.i18n.getMessage('bookmark_action_delete'));
-      const elDeleteButton = document.createElement('a');
-      elDeleteButton.appendChild(elDeleteButtonText);
-      elDeleteButton.setAttribute('data-id', bookmark.id);
-      elDeleteButton.setAttribute('data-action', 'delete');
-      elDeleteButton.setAttribute('data-confirmation', 'true');
-      elDeleteButton.setAttribute('data-confirmation-msg', browser.i18n.getMessage('bookmark_confirmation_delete'));
-      elDeleteButton.setAttribute('href', '#');
+      const elDeleteButton = ui.createActionButton(browser.i18n.getMessage('bookmark_action_delete'), {
+        'data-id' : bookmark.id,
+        'data-action' : 'delete',
+        'data-confirmation' : 'true',
+        'data-confirmation-msg' : browser.i18n.getMessage('bookmark_confirmation_delete')
+      });
       elActionButtons.appendChild(elDeleteButton);
 
-      const elIgnoreButtonText = document.createTextNode(browser.i18n.getMessage('bookmark_action_add_to_whitelist'));
-      const elIgnoreButton = document.createElement('a');
-      elIgnoreButton.appendChild(elIgnoreButtonText);
-      elIgnoreButton.setAttribute('data-id', bookmark.id);
-      elIgnoreButton.setAttribute('data-action', 'ignore');
-      elIgnoreButton.setAttribute('data-confirmation', 'true');
-      elIgnoreButton.setAttribute('data-confirmation-msg', browser.i18n.getMessage('bookmark_confirmation_whitelist'));
-      elIgnoreButton.setAttribute('href', '#');
+      const elIgnoreButton = ui.createActionButton(browser.i18n.getMessage('bookmark_action_add_to_whitelist'), {
+        'data-id' : bookmark.id,
+        'data-action' : 'ignore',
+        'data-confirmation' : 'true',
+        'data-confirmation-msg' : browser.i18n.getMessage('bookmark_confirmation_whitelist')
+      });
       elActionButtons.appendChild(elIgnoreButton);
     }
     else {
@@ -992,6 +1059,84 @@ const ui = {
   },
 
   /**
+   * Creates an action link that is reachable with the keyboard and announced as a button.
+   *
+   * @param {string} label - the visible label of the action
+   * @param {Object.<string, string>} attributes - the data attributes describing the action
+   *
+   * @returns {HTMLAnchorElement} - the action element
+   */
+  createActionButton (label, attributes) {
+    const elButton = document.createElement('a');
+    elButton.appendChild(document.createTextNode(label));
+    elButton.setAttribute('href', '#');
+    elButton.setAttribute('role', 'button');
+    elButton.setAttribute('tabindex', '0');
+
+    for (const [name, value] of Object.entries(attributes)) {
+      if (typeof value === 'string') {
+        elButton.setAttribute(name, value);
+      }
+    }
+
+    return elButton;
+  },
+
+  /**
+   * Turns a link into a real link only when its protocol is one the interface may open.
+   *
+   * @param {HTMLAnchorElement} elLink - the link element
+   * @param {string} url - the URL of the bookmark
+   *
+   * @returns {void}
+   */
+  setSafeLink (elLink, url) {
+    let parsedUrl = null;
+
+    try {
+      parsedUrl = new URL(url);
+    }
+    catch (error) {
+      return;
+    }
+
+    if (!SAFE_LINK_PROTOCOLS.includes(parsedUrl.protocol)) {
+      return;
+    }
+
+    elLink.setAttribute('href', url);
+    elLink.setAttribute('target', '_blank');
+    elLink.setAttribute('rel', 'noopener');
+  },
+
+  /**
+   * Escapes a string so it can be used as a literal inside a regular expression.
+   *
+   * @param {string} value - the raw search input
+   *
+   * @returns {string} - the escaped input
+   */
+  escapeRegExp (value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  },
+
+  /**
+   * Keeps the visible result counters in sync after a single result was removed.
+   *
+   * @param {number} errorsDelta - the change of the error count
+   * @param {number} warningsDelta - the change of the warning count
+   *
+   * @returns {void}
+   */
+  adjustResultCounters (errorsDelta, warningsDelta) {
+    ui.errors = Math.max(0, ui.errors + errorsDelta);
+    ui.warnings = Math.max(0, ui.warnings + warningsDelta);
+    ui.markedBookmarks = ui.errors + ui.warnings;
+    elBookmarksErrors.textContent = ui.errors.toString();
+    elBookmarksWarnings.textContent = ui.warnings.toString();
+  },
+
+  /**
    * Shows the edit overlay for a broken bookmark.
    *
    * @param {int} bookmarkId - the id of the bookmark
@@ -1003,39 +1148,54 @@ const ui = {
    */
   showEditBookmarkOverlay (bookmarkId, title, url, mode) {
     const modal = document.getElementById('modal-dialog');
-    modal.classList.remove('hidden');
-
-    const closeButton = document.getElementById('close-button');
-    closeButton.onclick = function () {
-      modal.classList.add('hidden');
-    };
-
-    window.onclick = function (e) {
-      if (e.target === modal) {
-        modal.classList.add('hidden');
-      }
-    };
-
-    window.onkeydown = function (e) {
-      if (e.key === 'Escape') {
-        modal.classList.add('hidden');
-      }
-    };
-
+    const form = modal.querySelector('form');
     const elName = document.getElementById('name');
-    elName.value = title;
-    elName.focus();
-
     const elUrl = document.getElementById('url');
-    elUrl.value = url;
+    const closeButton = document.getElementById('close-button');
+    const previouslyFocused = document.activeElement;
+    let hideModal = null;
 
-    const submitButton = document.getElementById('submit-changes');
-    submitButton.onclick = function (e) {
+    const onSubmit = (e) => {
       e.preventDefault();
-
-      modal.classList.add('hidden');
+      hideModal();
       ui.editBookmark(bookmarkId, elName.value, elUrl.value, mode);
     };
+
+    const onModalClick = (e) => {
+      if (e.target === modal) {
+        hideModal();
+      }
+    };
+
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        hideModal();
+      }
+    };
+
+    hideModal = () => {
+      modal.classList.add('hidden');
+      modal.removeEventListener('click', onModalClick);
+      window.removeEventListener('keydown', onKeydown, true);
+      form.removeEventListener('submit', onSubmit);
+      closeButton.removeEventListener('click', hideModal);
+
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+
+    modal.classList.remove('hidden');
+    elName.value = title || '';
+    elUrl.value = url || '';
+
+    closeButton.addEventListener('click', hideModal);
+    modal.addEventListener('click', onModalClick);
+    window.addEventListener('keydown', onKeydown, true);
+    form.addEventListener('submit', onSubmit);
+
+    elName.focus();
   },
 
   /**
@@ -1074,7 +1234,12 @@ const ui = {
     // The number of total bookmarks will automatically be reduced by one in the onRemoved handler in background.js.
     // We also want to reduce the number of checked bookmarks so that there will never be more checked than total
     // bookmarks.
-    elCheckedBookmarks.textContent = (parseInt(elCheckedBookmarks.textContent) - 1).toString();
+    const checked = Math.max(0, (parseInt(elCheckedBookmarks.textContent) || 0) - 1);
+    elCheckedBookmarks.textContent = checked.toString();
+
+    if (ui.mode === 'broken-bookmarks') {
+      ui.adjustResultCounters(-1, 0);
+    }
   },
 
   /**
@@ -1091,20 +1256,34 @@ const ui = {
       bookmarkId : bookmarkId,
       newUrl : newUrl
     });
+
+    if (ui.mode === 'broken-bookmarks') {
+      ui.adjustResultCounters(0, -1);
+    }
   },
 
   /**
    * This method is used to add a bookmark to the whitelist.
    *
    * @param {int} bookmarkId - the id of the bookmark
+   * @param {string} [kind] - 'warning' for redirect warnings, otherwise 'error'
    *
    * @returns {void}
    */
-  ignoreBookmark (bookmarkId) {
+  ignoreBookmark (bookmarkId, kind = 'error') {
     browser.runtime.sendMessage({
       message : 'ignore',
       bookmarkId : bookmarkId
     });
+
+    if (ui.mode === 'broken-bookmarks') {
+      if (kind === 'warning') {
+        ui.adjustResultCounters(0, -1);
+      }
+      else {
+        ui.adjustResultCounters(-1, 0);
+      }
+    }
   },
 
   /**
@@ -1119,7 +1298,11 @@ const ui = {
       e.preventDefault();
 
       if (e.target.getAttribute('data-confirmation') && !ui.disableConfirmations) {
-        await ui.confirm(e.target.getAttribute('data-confirmation-msg'));
+        const confirmed = await ui.confirm(e.target.getAttribute('data-confirmation-msg'));
+
+        if (!confirmed) {
+          return;
+        }
       }
 
       const bookmarkId = e.target.getAttribute('data-id');
@@ -1127,25 +1310,32 @@ const ui = {
       const title = e.target.getAttribute('data-name');
       const url = e.target.getAttribute('data-url');
       const mode = e.target.getAttribute('data-mode');
+      const isWarning = elBookmark ? elBookmark.classList.contains('redirect') : false;
 
       switch (e.target.getAttribute('data-action')) {
         case 'edit':
           ui.showEditBookmarkOverlay(bookmarkId, title, url, mode);
           break;
         case 'delete':
-          elBookmark.remove();
-          ui.hideEmptyCategories();
+          if (elBookmark) {
+            elBookmark.remove();
+            ui.hideEmptyCategories();
+          }
           ui.deleteBookmark(bookmarkId);
           break;
         case 'repair-redirect':
-          elBookmark.remove();
-          ui.hideEmptyCategories();
+          if (elBookmark) {
+            elBookmark.remove();
+            ui.hideEmptyCategories();
+          }
           ui.repairRedirect(bookmarkId, e.target.getAttribute('data-new-url'));
           break;
         case 'ignore':
-          elBookmark.remove();
-          ui.hideEmptyCategories();
-          ui.ignoreBookmark(bookmarkId);
+          if (elBookmark) {
+            elBookmark.remove();
+            ui.hideEmptyCategories();
+          }
+          ui.ignoreBookmark(bookmarkId, isWarning ? 'warning' : 'error');
           break;
         default:
           // do nothing
@@ -1167,15 +1357,21 @@ const ui = {
     e.preventDefault();
 
     if (!ui.disableConfirmations) {
-      await ui.confirm(browser.i18n.getMessage('bookmark_confirmation_repair_all_redirects'));
+      const confirmed = await ui.confirm(browser.i18n.getMessage('bookmark_confirmation_repair_all_redirects'));
+
+      if (!confirmed) {
+        return;
+      }
     }
 
-    const bookmarks = document.querySelectorAll('.redirect');
+    const bookmarks = elResults.querySelectorAll('li.redirect');
 
     for (const bookmark of bookmarks) {
       if (!bookmark.classList.contains('hidden')) {
+        const elNewUrl = bookmark.getElementsByClassName('new-url')[0];
+        const newUrl = elNewUrl.getAttribute('href') || elNewUrl.textContent;
         bookmark.remove();
-        ui.repairRedirect(bookmark.id, bookmark.getElementsByClassName('new-url')[0].getAttribute('href'));
+        ui.repairRedirect(bookmark.id, newUrl);
       }
     }
 
@@ -1193,10 +1389,14 @@ const ui = {
     e.preventDefault();
 
     if (!ui.disableConfirmations) {
-      await ui.confirm(browser.i18n.getMessage('bookmark_confirmation_delete_all_broken'));
+      const confirmed = await ui.confirm(browser.i18n.getMessage('bookmark_confirmation_delete_all_broken'));
+
+      if (!confirmed) {
+        return;
+      }
     }
 
-    const bookmarks = document.querySelectorAll('.error');
+    const bookmarks = elResults.querySelectorAll('li.is-bookmark.error');
 
     for (const bookmark of bookmarks) {
       if (!bookmark.classList.contains('hidden')) {
@@ -1216,7 +1416,7 @@ const ui = {
    * @returns {void}
    */
   applySearchFieldFilter (e) {
-    const matcher = new RegExp(e.target.value, 'i');
+    const matcher = new RegExp(ui.escapeRegExp(e.target.value), 'i');
     const urls = elResults.querySelectorAll('.url');
 
     for (const url of urls) {

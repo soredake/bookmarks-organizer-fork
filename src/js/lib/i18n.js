@@ -57,7 +57,14 @@ const i18n = {
       parts.forEach((part) => {
         if ((/{\d+}/).test(part)) {
           const index = parseInt(part.slice(1));
-          node.appendChild(children[index]);
+          const child = children[index];
+
+          if (child) {
+            node.appendChild(child);
+          }
+          else {
+            node.appendChild(document.createTextNode(part));
+          }
         }
         else {
           node.appendChild(document.createTextNode(part));
@@ -66,7 +73,7 @@ const i18n = {
     }
 
     // attribute translation
-    const attributes = ['placeholder', 'title'];
+    const attributes = ['placeholder', 'title', 'aria-label'];
 
     for (const attribute of attributes) {
       const i18nAttribute = `data-i18n-${attribute}`;
