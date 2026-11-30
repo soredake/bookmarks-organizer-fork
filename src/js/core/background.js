@@ -33,20 +33,6 @@ const FLARESOLVERR_JSON_PARSE_RETRY_DELAY_IN_MS = 5000;
 const INTERLEAVE_POSITION_OFFSET = 0.5;
 const CHALLENGE_BODY_MAX_LENGTH = 65536;
 const CLOUDFLARE_CHALLENGE_MARKERS = /cf-mitigated|__cf_chl_rt_tk|__cf_chl_|cf-chl/i;
-/* Disabled: protected-domain detection caused unconditional FlareSolverr requests.
-const KNOWN_PROTECTED_DOMAINS = [
-  'archiveofourown.org',
-  'discord.com',
-  'facebook.com',
-  'fandom.com',
-  'instagram.com',
-  'medium.com',
-  'quora.com',
-  'reddit.com',
-  'twitter.com',
-  'x.com'
-];
-*/
 const YIELD_INTERVAL = 100;
 const UI_PAGE = 'html/ui.html';
 
@@ -494,13 +480,13 @@ const bookmarksorganizer = {
           description : browser.i18n.getMessage('omnibox_command_check_' + command.replace('-', '_'))
         });
       }
+    }
 
-      if (suggestions.length === 0) {
-        suggestions.push({
-          content : 'organizer',
-          description : browser.i18n.getMessage('omnibox_command_check_organizer')
-        });
-      }
+    if (suggestions.length === 0) {
+      suggestions.push({
+        content : 'organizer',
+        description : browser.i18n.getMessage('omnibox_command_check_organizer')
+      });
     }
 
     suggest(suggestions);
@@ -644,11 +630,12 @@ const bookmarksorganizer = {
       });
 
       if (response.mode === 'duplicate') {
+        const additionalData = bookmarksorganizer.additionalData[response.bookmarkId];
         browser.runtime.sendMessage({
           message : 'update-listitem',
           bookmarkId : response.bookmarkId,
           title : response.title,
-          path : bookmarksorganizer.additionalData[response.bookmarkId].path,
+          path : additionalData && Array.isArray(additionalData.path) ? additionalData.path : [],
           mode : response.mode
         });
       }
@@ -1005,14 +992,6 @@ const bookmarksorganizer = {
   },
 
   /**
-   * Opens and closes an inactive tab after its page and favicon have loaded.
-   *
-   * @param {string} url - the bookmark URL to visit
-   * @param {string} checkId - the current check identifier
-   *
-   * @returns {Promise<void>} - resolves after the tab is closed
-   */
-  /**
    * Loads a bookmark favicon by opening an inactive tab and waiting for its favicon to be available.
    *
    * Deduplication:
@@ -1311,13 +1290,17 @@ const bookmarksorganizer = {
    * @returns {Array.<Object>} - An array with the full path of all bookmarks
    */
   getBookmarkPath (bookmark, path) {
-    if (bookmark.title) {
-      path.push(bookmark.title);
-    }
-
     if (bookmark.children) {
+      if (bookmark.title) {
+        path.push(bookmark.title);
+      }
+
       for (const childNode of bookmark.children) {
         bookmarksorganizer.getBookmarkPath(childNode, path);
+      }
+
+      if (bookmark.title) {
+        path.pop();
       }
     }
     else {
@@ -1325,10 +1308,8 @@ const bookmarksorganizer = {
         bookmarksorganizer.additionalData[bookmark.id] = {};
       }
 
-      bookmarksorganizer.additionalData[bookmark.id].path = path.slice(0, -1);
+      bookmarksorganizer.additionalData[bookmark.id].path = path.slice();
     }
-
-    path.pop();
 
     return bookmarksorganizer.additionalData;
   },
@@ -1396,11 +1377,13 @@ const bookmarksorganizer = {
           case STATUS.FETCH_ERROR:
           case STATUS.TIMEOUT:
             if (type === 'all' || type === 'errors') {
+              bookmarksorganizer.bookmarkErrors++;
               bookmarksorganizer.bookmarksResult.push(checkedBookmark);
             }
             break;
           default:
             if (checkedBookmark.status >= HTTP_ERROR_STATUS && checkedBookmark.status < HTTP_STATUS_UPPER_BOUND && (type === 'all' || type === 'errors')) {
+              bookmarksorganizer.bookmarkErrors++;
               bookmarksorganizer.bookmarksResult.push(checkedBookmark);
             }
         }
@@ -1529,7 +1512,6 @@ const bookmarksorganizer = {
           challenge : await bookmarksorganizer.isCloudflareChallengeResponse(directResponse)
         };
       })(), controller, bookmarksorganizer.DIRECT_REQUEST_TIMEOUT_IN_MS, true);
-      resolve();
       const shouldRememberCloudflareDomain =
 
         bookmarksorganizer.useCloudflareDomainRouting &&
@@ -3182,13 +3164,15 @@ browser.webRequest.onErrorOccurred.addListener(bookmarksorganizer.onDirectReques
 bookmarksorganizer.recoverFlareSolverrTimeoutWatchdogs().catch(() => false);
 
 (async () => {
-  const { contextMenuInitialized } = await browser.storage.session.get('isContextMenuInitialized');
-  if (!contextMenuInitialized) {
-    browser.menus.create({
+  try {
+    await browser.menus.create({
       id : 'bmo-tools-menu-entry',
       title : browser.i18n.getMessage('omnibox_command_check_organizer'),
       contexts : ['tools_menu'],
       command : '_execute_action'
     });
+  }
+  catch (error) {
+    // The menu already exists after a background restart within the same browser session.
   }
 })();
