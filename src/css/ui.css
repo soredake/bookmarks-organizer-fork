@@ -679,18 +679,18 @@ button#reset-whitelist {
 }
 
 #filterbar .checkbox label {
-  position: relative;
   display: block;
+  position: relative;
   box-sizing: border-box;
   width: auto;
   height: auto;
   min-height: 29px;
   padding-left: 35px;
+  line-height: 29px;
   border: 0;
   background: transparent;
   text-indent: 0;
   white-space: normal;
-  line-height: 29px;
 }
 
 #filterbar .checkbox input[type='checkbox'] {
@@ -699,11 +699,11 @@ button#reset-whitelist {
   top: 0;
   left: 0;
   box-sizing: border-box;
+  margin: 0;
   width: 29px;
   height: 29px;
-  margin: 0;
-  opacity: 0;
   cursor: pointer;
+  opacity: 0;
 }
 
 #filterbar .checkbox input[type='checkbox']:focus-visible + label::before {

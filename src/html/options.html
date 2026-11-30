@@ -42,14 +42,18 @@
             <input id="use-cloudflare-domain-routing" type="checkbox" name="use_cloudflare_domain_routing" />
             <span data-i18n="option_cloudflare_domain_routing">Remember Cloudflare-protected domains and spread their checks throughout the scan</span>
           </label>
-          <div class="description" data-i18n="option_cloudflare_domain_routing_description">When enabled with FlareSolverr, domains that return 403 with Cloudflare markers are saved and distributed throughout the check.</div>
+          <div class="description" data-i18n="option_cloudflare_domain_routing_description">
+            When enabled with FlareSolverr, domains that return 403 with Cloudflare markers are saved and distributed throughout the check.
+          </div>
         </div>
         <div class="form-group option-checkbox">
           <label for="direct-fallback-flaresolverr-json-error">
             <input id="direct-fallback-flaresolverr-json-error" type="checkbox" name="direct_fallback_flaresolverr_json_error" />
             <span data-i18n="option_flaresolverr_json_error_direct_fallback">Retry directly and bypass FlareSolverr for a domain if its response is invalid JSON</span>
           </label>
-          <div class="description" data-i18n="option_flaresolverr_json_error_direct_fallback_description">When enabled, an invalid JSON response marks the domain as direct-only for the current check and retries the URL directly.</div>
+          <div class="description" data-i18n="option_flaresolverr_json_error_direct_fallback_description">
+            When enabled, an invalid JSON response marks the domain as direct-only for the current check and retries the URL directly.
+          </div>
         </div>
         <div class="form-group option-checkbox">
           <label for="show-flaresolverr-result">
