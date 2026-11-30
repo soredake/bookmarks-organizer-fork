@@ -34,6 +34,7 @@ const INTERLEAVE_POSITION_OFFSET = 0.5;
 const CHALLENGE_BODY_MAX_LENGTH = 65536;
 const CLOUDFLARE_CHALLENGE_MARKERS = /cf-mitigated|__cf_chl_rt_tk|__cf_chl_|cf-chl/i;
 const YIELD_INTERVAL = 100;
+const FAVICON_TABS_SESSION_KEY = 'bookmarksOrganizerFaviconTabIds';
 const UI_PAGE = 'html/ui.html';
 
 /**
@@ -1087,6 +1088,7 @@ const bookmarksorganizer = {
     }
 
     bookmarksorganizer.activeFaviconTabIds.add(tabId);
+    bookmarksorganizer.persistActiveFaviconTabs();
 
     let resolveLoading = null;
     let timeoutId = null;
@@ -1114,6 +1116,7 @@ const bookmarksorganizer = {
       browser.tabs.onUpdated.removeListener(onUpdated);
       browser.tabs.onRemoved.removeListener(onRemoved);
       bookmarksorganizer.activeFaviconTabIds.delete(tabId);
+      bookmarksorganizer.persistActiveFaviconTabs();
 
       if (removeTab) {
         try {
@@ -1266,6 +1269,63 @@ const bookmarksorganizer = {
         bookmarksorganizer.logFaviconLoadingError(`Unable to close favicon-loading tab ${tabId}`, error);
       }
     }));
+    bookmarksorganizer.activeFaviconTabIds.clear();
+    bookmarksorganizer.persistActiveFaviconTabs();
+  },
+
+  /**
+   * Persists the IDs of tabs opened only to load favicons, so they can be closed after a background restart.
+   *
+   * @returns {void}
+   */
+  async persistActiveFaviconTabs () {
+    try {
+      await browser.storage.session.set({
+        [FAVICON_TABS_SESSION_KEY] : [...bookmarksorganizer.activeFaviconTabIds]
+      });
+    }
+    catch (error) {
+      bookmarksorganizer.logFaviconLoadingError('Unable to persist favicon-loading tab IDs', error);
+    }
+  },
+
+  /**
+   * Closes favicon-loading tabs left behind when the background context restarted mid-check.
+   *
+   * storage.session is cleared when the browser restarts, so stored IDs only refer to tabs from this session.
+   *
+   * @returns {Promise<void>} - resolves after leftover tabs have been closed
+   */
+  async recoverFaviconTabs () {
+    let storedTabIds = [];
+    try {
+      const stored = await browser.storage.session.get({ [FAVICON_TABS_SESSION_KEY] : [] });
+      const value = stored[FAVICON_TABS_SESSION_KEY];
+      storedTabIds = Array.isArray(value) ? value.filter((tabId) => Number.isInteger(tabId)) : [];
+    }
+    catch (error) {
+      return;
+    }
+
+    if (storedTabIds.length === 0) {
+      return;
+    }
+
+    await Promise.all(storedTabIds.map(async (tabId) => {
+      try {
+        await browser.tabs.remove(tabId);
+      }
+      catch (error) {
+        // The tab was already closed by the user or by Firefox.
+      }
+    }));
+
+    try {
+      await browser.storage.session.remove(FAVICON_TABS_SESSION_KEY);
+    }
+    catch (error) {
+      // Nothing else to clean up if session storage is unavailable.
+    }
   },
 
   /**
@@ -3162,6 +3222,7 @@ browser.webRequest.onErrorOccurred.addListener(bookmarksorganizer.onDirectReques
 });
 
 bookmarksorganizer.recoverFlareSolverrTimeoutWatchdogs().catch(() => false);
+bookmarksorganizer.recoverFaviconTabs().catch(() => false);
 
 (async () => {
   try {
