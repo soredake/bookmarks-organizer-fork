@@ -217,7 +217,7 @@
     "no-unused-expressions": ["error", { "allowTernary": true }],
     "no-unused-labels": "error",
     "no-unused-private-class-members": "error",
-    "no-unused-vars": ["error", { "vars": "local" }],
+    "no-unused-vars": ["error", { "vars": "local", "caughtErrors": "none" }],
     "no-use-before-define": "error",
     "no-useless-backreference": "error",
     "no-useless-call": "error",
@@ -279,14 +279,6 @@
     "radix": ["error", "as-needed"],
     "require-atomic-updates": "error",
     "require-await": "error",
-    "require-jsdoc": ["error", {
-      "require": {
-        "FunctionDeclaration": true,
-        "MethodDefinition": true,
-        "ClassDeclaration": true,
-        "ArrowFunctionExpression": false
-      }
-    }],
     "require-unicode-regexp": "off",
     "require-yield": "error",
     "rest-spread-spacing": "error",
@@ -310,21 +302,6 @@
     "template-tag-spacing": ["error", "always"],
     "unicode-bom": "error",
     "use-isnan": "error",
-    "valid-jsdoc": ["error", {
-      "prefer": {
-        "arg": "param",
-        "argument": "param",
-        "class": "constructor",
-        "return": "returns",
-        "virtual": "abstract"
-      },
-      "preferType": {
-        "Boolean": "boolean",
-        "Number": "number",
-        "object": "Object",
-        "String": "string"
-      }
-    }],
     "valid-typeof": "error",
     "vars-on-top": "error",
     "wrap-iife": "error",
