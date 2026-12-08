@@ -35,7 +35,7 @@
     "stylelint": "17.16.0",
     "stylelint-csstree-validator": "4.0.0",
     "stylelint-order": "9.0.0",
-    "web-ext": "10.8.0"
+    "web-ext": "10.9.0"
   },
   "scripts": {
     "build": "cd src && web-ext build --overwrite-dest -a ../dist",
