@@ -6,7 +6,7 @@ framework and no build step. Firefox loads `src/` exactly as it is.
 
 ## Setup
 
-Node.js 20 or newer is required (`package.json` enforces this; CI runs 20 and 22).
+Node.js 22 or newer is required (`package.json` enforces this; CI runs Node 22).
 
 ```sh
 npm ci
@@ -145,7 +145,7 @@ parity. When adding a source file that `background.js` depends on, load it in th
 - `npm run release:notes -- <version>` prints the CHANGELOG section used by `release.yml`.
 - Version lives in **three** places and must match: `src/manifest.json`, `package.json`, and the
   top CHANGELOG heading. Release workflow validates all three against the `v*` tag.
-- CI: `build.yml` lints/tests/packages on every push; `test.yml` adds the same gates (Node 20/22)
+- CI: `build.yml` lints/tests/packages on every push; `test.yml` adds the same gates on Node 22
   plus archive and release-note checks on pull requests; `release.yml` publishes on `v<version>`.
 - Do not add a build/bundling step; the extension is loaded and packaged straight from `src/`.
 

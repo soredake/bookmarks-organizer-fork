@@ -38,6 +38,7 @@
 - precompiled the skip list, serialized whitelist writes, capped stored FlareSolverr debug bodies and removed dead code
 - linted HTML scripts now fail CI on findings, and locale files are checked for missing or empty strings
 - added `AGENTS.md` describing the architecture, conventions, testing and release process
+- development now requires Node.js 22 or newer
 
 #### Notable Changes
 
