@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Kontrola je zastajena. Dotalne wuslědki so pokazuja."
   },
+  "check_stopping": {
+    "message": "Zastajuje…"
+  },
   "close_overlay": {
     "message": "Začinić"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "W porjadku"
+  },
+  "confirmation_title": {
+    "message": "Potwierdźenje"
   },
   "edit_bookmark": {
     "message": "Zapołožki wobdźěłać"

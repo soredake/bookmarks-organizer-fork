@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Перевірку зупинено. Показано результати, зібрані на цей момент."
   },
+  "check_stopping": {
+    "message": "Зупинка…"
+  },
   "close_overlay": {
     "message": "Закрити"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "Гаразд"
+  },
+  "confirmation_title": {
+    "message": "Підтвердження"
   },
   "edit_bookmark": {
     "message": "Редагувати закладку"

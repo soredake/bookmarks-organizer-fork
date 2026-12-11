@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Controllo interrotto. Sono mostrati i risultati raccolti finora."
   },
+  "check_stopping": {
+    "message": "Arresto in corso…"
+  },
   "close_overlay": {
     "message": "Chiudi"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Conferma"
   },
   "edit_bookmark": {
     "message": "Modifica il segnalibro"

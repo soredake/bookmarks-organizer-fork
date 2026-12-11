@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Kontrollen har stoppats. Visar resultaten som samlats in hittills."
   },
+  "check_stopping": {
+    "message": "Stoppar…"
+  },
   "close_overlay": {
     "message": "Stäng"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Bekräftelse"
   },
   "edit_bookmark": {
     "message": "Redigera bookmärke"

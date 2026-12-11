@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Prüfung angehalten. Bisherige Ergebnisse werden angezeigt."
   },
+  "check_stopping": {
+    "message": "Wird gestoppt…"
+  },
   "close_overlay": {
     "message": "Schließen"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Bestätigung"
   },
   "edit_bookmark": {
     "message": "Lesezeichen bearbeiten"

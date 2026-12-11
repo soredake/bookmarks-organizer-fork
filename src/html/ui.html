@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <title data-i18n="extension_name"></title>
   <link rel="stylesheet" href="../css/ui.css" />
-  <link rel="icon" type="image/png" href="../images/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="../images/icon.svg" />
 </head>
 <body>
   <div id="header-wrapper" class="default">
     <header id="header">
       <div id="logo-wrapper">
-        <a href="ui.html"></a>
+        <a href="ui.html" data-i18n-aria-label="extension_name"></a>
       </div>
     </header>
     <div id="logo-small">
-      <a href="ui.html"></a>
+      <a href="ui.html" data-i18n-aria-label="extension_name"></a>
     </div>
     <div id="status-board">
       <div class="item">
@@ -84,7 +84,7 @@
             <option value="empty-names" data-i18n="mode_empty_names"></option>
           </select>
           <button type="submit" id="submit-button" data-i18n="button_check_bookmarks" disabled></button>
-          <button type="button" id="stop-button" class="hidden" data-i18n="button_stop_check">Stop check</button>
+          <button type="button" id="stop-button" class="hidden" data-i18n="button_stop_check"></button>
           <button type="button" id="show-flaresolverr-errors" class="hidden" data-i18n="button_show_flaresolverr_errors"></button>
           <button type="button" id="settings-button" data-i18n-title="settings_button_title">&#9881;</button>
         </form>
@@ -93,7 +93,7 @@
   </main>
   <footer id="footer">
     <a href="https://www.soeren-hentzschel.at/firefox-webextensions/bookmarks-organizer/?utm_campaign=webext&utm_term=bookmarksorganizer" target="_blank" rel="noopener">
-      <span data-i18n="extension_name"></span> © 2024, soeren-hentzschel.at
+      <span data-i18n="extension_name"></span> © 2026, soeren-hentzschel.at
     </a>
   </footer>
   <div id="mask" class="animated-visibility hidden">
@@ -169,6 +169,7 @@
   </template>
   <script src="../js/lib/i18n.js"></script>
   <script src="../js/core/status.js"></script>
+  <script src="../js/lib/result-counters.js"></script>
   <script src="../js/core/ui.js"></script>
 </body>
 </html>

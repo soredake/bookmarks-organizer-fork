@@ -1,11 +1,11 @@
 'use strict';
 
-/* global STATUS */
+/* global SETTINGS, STATUS */
 
 const MIN_PROGRESS = 0.01;
 const TIMEOUT_500_MS = 500;
-const DEFAULT_REQUEST_TIMEOUT_IN_SECONDS = 30;
-const FLARESOLVERR_REQUEST_TIMEOUT_IN_SECONDS = 120;
+const DEFAULT_REQUEST_TIMEOUT_IN_SECONDS = SETTINGS.DEFAULT_DIRECT_REQUEST_TIMEOUT;
+const FLARESOLVERR_REQUEST_TIMEOUT_IN_SECONDS = SETTINGS.DEFAULT_FLARESOLVERR_REQUEST_TIMEOUT;
 const HTTP_OK_STATUS = 200;
 const HTTP_MULTIPLE_CHOICES_STATUS = 300;
 const HTTP_ERROR_STATUS = 400;
@@ -14,7 +14,7 @@ const HTTP_STATUS_UPPER_BOUND = 600;
 const HTTP_FORBIDDEN_STATUS = 403;
 const HTTP_TOO_MANY_REQUESTS_STATUS = 429;
 const HTTP_SERVICE_UNAVAILABLE_STATUS = 503;
-const DEFAULT_REQUEST_DELAY_IN_SECONDS = 1;
+const DEFAULT_REQUEST_DELAY_IN_SECONDS = SETTINGS.DEFAULT_REQUEST_DELAY;
 const FAVICON_TAB_LOAD_TIMEOUT_IN_MS = 15000;
 const FAVICON_TAB_SETTLE_DELAY_IN_MS = 1000;
 const FAVICON_TAB_CONCURRENCY = 2;
@@ -32,6 +32,7 @@ const RATE_LIMIT_RETRY_DELAY_IN_MS = 5000;
 const FLARESOLVERR_JSON_PARSE_RETRY_DELAY_IN_MS = 5000;
 const INTERLEAVE_POSITION_OFFSET = 0.5;
 const CHALLENGE_BODY_MAX_LENGTH = 65536;
+const FLARESOLVERR_ERROR_BODY_MAX_LENGTH = 65536;
 const CLOUDFLARE_CHALLENGE_MARKERS = /cf-mitigated|__cf_chl_rt_tk|__cf_chl_|cf-chl/i;
 const YIELD_INTERVAL = 100;
 const FAVICON_TABS_SESSION_KEY = 'bookmarksOrganizerFaviconTabIds';
@@ -135,6 +136,9 @@ const bookmarksorganizer = {
 
   /** @type {Promise<void>} */
   cloudflareDomainStorageQueue : Promise.resolve(),
+
+  /** @type {Promise<void>} */
+  whitelistStorageQueue : Promise.resolve(),
 
   /**
    * FlareSolverr API endpoint.
@@ -370,6 +374,13 @@ const bookmarksorganizer = {
   ],
 
   /**
+   * The compiled skip list. Rebuilt once at startup so URL checks do not compile the patterns again.
+   *
+   * @type {Array.<RegExp>}
+   */
+  skipListRegexes : [],
+
+  /**
    * Fired when the permission to access all website data is granted.
    *
    * @param {permissions.Permissions} permissions - collection of granted permissions
@@ -473,9 +484,10 @@ const bookmarksorganizer = {
   showOmniboxSuggestions (input, suggest) {
     const availableCommands = ['duplicates', 'empty-names', 'errors', 'organizer', 'redirects'];
     const suggestions = [];
+    const query = input.trim().toLowerCase();
 
     for (const command of availableCommands) {
-      if (command.indexOf(input) !== -1) {
+      if (command.startsWith(query)) {
         suggestions.push({
           content : command,
           description : browser.i18n.getMessage('omnibox_command_check_' + command.replace('-', '_'))
@@ -651,13 +663,13 @@ const bookmarksorganizer = {
       }
     }
     else if (response.message === 'remove') {
-      browser.bookmarks.remove(response.bookmarkId);
+      await browser.bookmarks.remove(response.bookmarkId);
     }
     else if (response.message === 'repair-redirect') {
-      browser.bookmarks.update(response.bookmarkId, { url : response.newUrl });
+      await browser.bookmarks.update(response.bookmarkId, { url : response.newUrl });
     }
     else if (response.message === 'ignore') {
-      bookmarksorganizer.addToWhitelist(response.bookmarkId);
+      await bookmarksorganizer.addToWhitelist(response.bookmarkId);
     }
 
     // Messages without a dedicated response resolve without a value.
@@ -787,25 +799,7 @@ const bookmarksorganizer = {
 
     browser.runtime.sendMessage({ message : 'started', checkId : bookmarksorganizer.checkId });
 
-    const options = await browser.storage.local.get({
-      debugEnabled : false,
-      disableConfirmations : false,
-      whitelist : [],
-      maxConcurrentRequests : bookmarksorganizer.QUEUE_SIZE,
-      cloudflare : [],
-      useCloudflareDomainRouting : true,
-      directFallbackFlareSolverrJsonError : false,
-      directRequestTimeout : null,
-      flareSolverrRequestTimeout : FLARESOLVERR_REQUEST_TIMEOUT_IN_SECONDS,
-      requestTimeout : null,
-      requestTimeoutBeforeFlareSolverr : null,
-      requestDelay : DEFAULT_REQUEST_DELAY_IN_SECONDS,
-      useFlareSolverr : false,
-      flareSolverrUrl : 'http://localhost:8191/v1',
-      showFlareSolverrResult : true,
-      shuffleUrls : true,
-      loadFavicons : false
-    });
+    const options = await browser.storage.local.get(SETTINGS.getStorageDefaults());
 
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.debugEnabled = options.debugEnabled;
@@ -815,9 +809,8 @@ const bookmarksorganizer = {
     bookmarksorganizer.whitelist = options.whitelist;
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.cloudflareDomains = new Set(bookmarksorganizer.normalizeCloudflareDomains(options.cloudflare));
-    const parsedMaxConcurrentRequests = parseInt(options.maxConcurrentRequests);
     // eslint-disable-next-line require-atomic-updates
-    bookmarksorganizer.maxConcurrentRequests = Number.isInteger(parsedMaxConcurrentRequests) && parsedMaxConcurrentRequests > 0 ? parsedMaxConcurrentRequests : bookmarksorganizer.QUEUE_SIZE;
+    bookmarksorganizer.maxConcurrentRequests = SETTINGS.normalizePositiveInteger(options.maxConcurrentRequests, bookmarksorganizer.QUEUE_SIZE);
 
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.useFlareSolverr = options.useFlareSolverr === true;
@@ -831,40 +824,11 @@ const bookmarksorganizer = {
     bookmarksorganizer.shuffleUrls = options.shuffleUrls === true;
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.loadFavicons = options.loadFavicons === true;
-    try {
-      const flareSolverrUrl = new URL(options.flareSolverrUrl);
-      if ((flareSolverrUrl.protocol === 'http:' || flareSolverrUrl.protocol === 'https:') && !flareSolverrUrl.username && !flareSolverrUrl.password) {
-        if (flareSolverrUrl.pathname === '/') {
-          flareSolverrUrl.pathname = '/v1';
-        }
+    // eslint-disable-next-line require-atomic-updates
+    bookmarksorganizer.flareSolverrUrl = SETTINGS.normalizeFlareSolverrUrl(options.flareSolverrUrl);
 
-        // eslint-disable-next-line require-atomic-updates
-        bookmarksorganizer.flareSolverrUrl = flareSolverrUrl.href.replace(/\/$/, '');
-      }
-    }
-    catch (error) {
-      // Keep the default endpoint when the stored value is invalid.
-    }
-
-    let directRequestTimeout = parseInt(options.directRequestTimeout);
-    if (!Number.isInteger(directRequestTimeout) || directRequestTimeout <= 0) {
-      const legacyTimeout = parseInt(options.requestTimeout);
-      const legacyDirectTimeout = parseInt(options.requestTimeoutBeforeFlareSolverr);
-      if (Number.isInteger(legacyDirectTimeout) && legacyDirectTimeout > 0) {
-        directRequestTimeout = legacyDirectTimeout;
-      }
-      else if (!bookmarksorganizer.useFlareSolverr && Number.isInteger(legacyTimeout) && legacyTimeout > 0) {
-        directRequestTimeout = legacyTimeout;
-      }
-      else {
-        directRequestTimeout = DEFAULT_REQUEST_TIMEOUT_IN_SECONDS;
-      }
-    }
-    const parsedFlareSolverrRequestTimeout = parseInt(options.flareSolverrRequestTimeout);
-    let flareSolverrRequestTimeout = FLARESOLVERR_REQUEST_TIMEOUT_IN_SECONDS;
-    if (Number.isInteger(parsedFlareSolverrRequestTimeout) && parsedFlareSolverrRequestTimeout > 0) {
-      flareSolverrRequestTimeout = parsedFlareSolverrRequestTimeout;
-    }
+    const directRequestTimeout = SETTINGS.getDirectRequestTimeout(options);
+    const flareSolverrRequestTimeout = SETTINGS.getFlareSolverrRequestTimeout(options);
 
     await browser.storage.local.set({
       directRequestTimeout : directRequestTimeout,
@@ -876,69 +840,116 @@ const bookmarksorganizer = {
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.FLARESOLVERR_REQUEST_TIMEOUT_IN_MS = flareSolverrRequestTimeout * MILLISECONDS_PER_SECOND;
 
-    const parsedRequestDelay = parseInt(options.requestDelay);
     // eslint-disable-next-line require-atomic-updates
-    bookmarksorganizer.REQUEST_DELAY_IN_MS = (Number.isInteger(parsedRequestDelay) && parsedRequestDelay >= 0 ? parsedRequestDelay : DEFAULT_REQUEST_DELAY_IN_SECONDS) * MILLISECONDS_PER_SECOND;
+    bookmarksorganizer.REQUEST_DELAY_IN_MS = SETTINGS.normalizeNonNegativeInteger(options.requestDelay, SETTINGS.DEFAULT_REQUEST_DELAY) * MILLISECONDS_PER_SECOND;
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.requestStartQueues = { direct : Promise.resolve(), flareSolverr : Promise.resolve() };
     // eslint-disable-next-line require-atomic-updates
     bookmarksorganizer.lastRequestStartedAt = { direct : 0, flareSolverr : 0 };
 
-    switch (mode) {
-      case 'broken-bookmarks':
-        await bookmarksorganizer.processBookmarks(mode, type);
-        break;
-      case 'duplicates':
-        const bookmarks = await browser.bookmarks.getTree();
+    try {
+      await bookmarksorganizer.refreshCollectedBookmarks();
 
-        bookmarksorganizer.getBookmarkPath(bookmarks[0], []);
+      switch (mode) {
+        case 'broken-bookmarks':
+          await bookmarksorganizer.processBookmarks(mode, type);
+          break;
+        case 'duplicates':
+          for (let i = 0; i < bookmarksorganizer.collectedBookmarks.length; i++) {
+            if (bookmarksorganizer.stopRequested) {
+              break;
+            }
 
-        for (let i = 0; i < bookmarksorganizer.collectedBookmarks.length; i++) {
-          if (bookmarksorganizer.stopRequested) {
-            break;
+            const bookmark = bookmarksorganizer.collectedBookmarks[i];
+            bookmarksorganizer.checkBookmarkAndAssignPath(bookmark);
+
+            if ((i + 1) % YIELD_INTERVAL === 0) {
+              // eslint-disable-next-line no-await-in-loop
+              await new Promise((resolve) => {
+                setTimeout(resolve, 0);
+              });
+            }
           }
 
-          const bookmark = bookmarksorganizer.collectedBookmarks[i];
-          bookmarksorganizer.checkBookmarkAndAssignPath(bookmark);
+          bookmarksorganizer.checkForDuplicates();
+          break;
+        case 'empty-names':
+          for (let i = 0; i < bookmarksorganizer.collectedBookmarks.length; i++) {
+            if (bookmarksorganizer.stopRequested) {
+              break;
+            }
 
-          if ((i + 1) % YIELD_INTERVAL === 0) {
-            // eslint-disable-next-line no-await-in-loop
-            await new Promise((resolve) => {
-              setTimeout(resolve, 0);
-            });
+            const bookmark = bookmarksorganizer.collectedBookmarks[i];
+            bookmarksorganizer.checkForEmptyName(bookmark);
+
+            if ((i + 1) % YIELD_INTERVAL === 0) {
+              // eslint-disable-next-line no-await-in-loop
+              await new Promise((resolve) => {
+                setTimeout(resolve, 0);
+              });
+            }
           }
-        }
+          break;
+        default:
+          // do nothing
+      }
 
-        bookmarksorganizer.checkForDuplicates();
-        break;
-      case 'empty-names':
-        for (let i = 0; i < bookmarksorganizer.collectedBookmarks.length; i++) {
-          if (bookmarksorganizer.stopRequested) {
-            break;
-          }
+      if (mode !== 'duplicates') {
+        await bookmarksorganizer.finishCheck(mode);
+      }
 
-          const bookmark = bookmarksorganizer.collectedBookmarks[i];
-          bookmarksorganizer.checkForEmptyName(bookmark);
-
-          if ((i + 1) % YIELD_INTERVAL === 0) {
-            // eslint-disable-next-line no-await-in-loop
-            await new Promise((resolve) => {
-              setTimeout(resolve, 0);
-            });
-          }
-        }
-        break;
-      default:
-        // do nothing
+      if (bookmarksorganizer.loadFavicons) {
+        void bookmarksorganizer.loadBookmarkFavicons(bookmarksorganizer.collectedBookmarks, bookmarksorganizer.checkId);
+      }
     }
-
-    if (mode !== 'duplicates') {
-      await bookmarksorganizer.finishCheck(mode);
+    catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Bookmark check failed', error);
+      try {
+        await bookmarksorganizer.finishCheck(mode);
+      }
+      catch (finishError) {
+        // eslint-disable-next-line no-console
+        console.error('Unable to finalize the failed bookmark check', finishError);
+      }
     }
-
-    if (bookmarksorganizer.loadFavicons) {
-      void bookmarksorganizer.loadBookmarkFavicons(bookmarksorganizer.collectedBookmarks, bookmarksorganizer.checkId);
+    finally {
+      // eslint-disable-next-line require-atomic-updates
+      bookmarksorganizer.inProgress = false;
+      // eslint-disable-next-line require-atomic-updates
+      bookmarksorganizer.checkId = null;
     }
+  },
+
+  /**
+   * Rebuilds the collected bookmark list from a fresh bookmark tree.
+   *
+   * @returns {Promise<void>} - resolves once the tree has been collected
+   */
+  async refreshCollectedBookmarks () {
+    const bookmarks = await browser.bookmarks.getTree();
+    const collectedBookmarks = [];
+    let totalBookmarks = 0;
+    const collectBookmarkTree = (bookmark) => {
+      if (bookmark.type === 'separator') {
+        return;
+      }
+
+      collectedBookmarks.push(bookmark);
+      if (bookmark.url) {
+        totalBookmarks++;
+      }
+
+      if (bookmark.children) {
+        bookmark.children.forEach(collectBookmarkTree);
+      }
+    };
+
+    collectBookmarkTree(bookmarks[0]);
+    bookmarksorganizer.collectedBookmarks = collectedBookmarks;
+    bookmarksorganizer.totalBookmarks = totalBookmarks;
+    bookmarksorganizer.additionalData = [];
+    bookmarksorganizer.getBookmarkPath(bookmarks[0], []);
   },
 
   /**
@@ -1393,7 +1404,7 @@ const bookmarksorganizer = {
 
       bookmarksorganizer.internalCounter++;
 
-      if (bookmarksorganizer.USE_SKIP_LIST && bookmarksorganizer.ignoreForBrokenBookmarks.some((i) => new RegExp('\\b' + i + '\\b').test(bookmark.url))) {
+      if (bookmarksorganizer.USE_SKIP_LIST && bookmarksorganizer.skipListRegexes.some((pattern) => pattern.test(bookmark.url))) {
         await bookmarksorganizer.loadBookmarkFaviconForCheck(bookmark);
         bookmarksorganizer.markBookmarkChecked(bookmark);
 
@@ -2471,9 +2482,10 @@ const bookmarksorganizer = {
         }
       }
       if (error instanceof SyntaxError && bookmarksorganizer.debugEnabled) {
+        const responseText = error.responseText || '';
         bookmarksorganizer.flareSolverrJsonErrors.push({
           url : bookmark.url,
-          responseText : error.responseText || ''
+          responseText : responseText.slice(0, FLARESOLVERR_ERROR_BODY_MAX_LENGTH)
         });
       }
       if (bookmarksorganizer.showRequestResults) {
@@ -2837,61 +2849,6 @@ const bookmarksorganizer = {
   },
 
   /**
-   * This method provides the mechanics to throttle the requests. We do not want to execute more than queue_size
-   * requests at the same time to improve the reliability of the bookmarks check.
-   *
-   * @param {int} queue_size - do not process more than queue_size bookmarks at the same time
-   *
-   * @returns {Object} - Object
-   */
-  throttle (queue_size) {
-    const queue = {
-      available : queue_size,
-      maximum : queue_size
-    };
-
-    const futures = [];
-
-    queue.take = function () {
-      if (queue.available > 0) {
-        queue.available -= 1;
-
-        return Promise.resolve();
-      }
-
-      return new Promise((resolve) => {
-        futures.push(resolve);
-      });
-    };
-
-    let emptyPromiseResolver = null;
-    const emptyPromise = new Promise((resolve) => {
-      emptyPromiseResolver = resolve;
-    });
-
-    queue.give = function () {
-      if (futures.length) {
-        const future = futures.shift();
-
-        future();
-      }
-      else {
-        queue.available += 1;
-
-        if (queue.available === queue.maximum) {
-          emptyPromiseResolver('empty queue');
-        }
-      }
-    };
-
-    queue.emptyPromise = function () {
-      return emptyPromise;
-    };
-
-    return queue;
-  },
-
-  /**
    * This method assigns the full bookmark path to a bookmark object. It's only used for the duplicates mode.
    *
    * @param {bookmarks.BookmarkTreeNode} bookmark - a single bookmark
@@ -3170,8 +3127,7 @@ const bookmarksorganizer = {
     let mappedElement = null;
 
     for (const bookmark of bookmarks) {
-      mappedArray[bookmark.id] = bookmark;
-      mappedArray[bookmark.id].children = [];
+      mappedArray[bookmark.id] = Object.assign({}, bookmark, { children : [] });
     }
 
     for (const id in mappedArray) {
@@ -3194,17 +3150,26 @@ const bookmarksorganizer = {
    *
    * @param {int} bookmarkId - the id of the bookmark
    *
-   * @returns {void}
+   * @returns {Promise<boolean>} - resolves to true after the bookmark is stored
    */
   async addToWhitelist (bookmarkId) {
-    const { whitelist } = await browser.storage.local.get({ whitelist : [] });
+    const operation = bookmarksorganizer.whitelistStorageQueue.then(async () => {
+      const { whitelist } = await browser.storage.local.get({ whitelist : [] });
 
-    if (!whitelist.includes(bookmarkId)) {
-      whitelist.push(bookmarkId);
-      browser.storage.local.set({ whitelist : whitelist });
-    }
+      if (!whitelist.includes(bookmarkId)) {
+        whitelist.push(bookmarkId);
+        await browser.storage.local.set({ whitelist : whitelist });
+      }
+
+      return true;
+    });
+
+    bookmarksorganizer.whitelistStorageQueue = operation.catch(() => false);
+    await operation;
   }
 };
+
+bookmarksorganizer.skipListRegexes = bookmarksorganizer.ignoreForBrokenBookmarks.map((pattern) => new RegExp(pattern));
 
 browser.permissions.onAdded.addListener(bookmarksorganizer.onPermissionGranted);
 browser.permissions.onRemoved.addListener(bookmarksorganizer.onPermissionRevoked);

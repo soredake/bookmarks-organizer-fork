@@ -1,6 +1,6 @@
 'use strict';
 
-/* global STATUS */
+/* global STATUS, RESULT_COUNTERS */
 
 const DELAY_SPINNER_TIMEOUT = 500;
 const HEADER_SWITCH_POSITION = 100;
@@ -273,10 +273,6 @@ const ui = {
           e.preventDefault();
           finish(false);
         }
-        else if (e.key === 'Enter') {
-          e.preventDefault();
-          finish(true);
-        }
         else if (e.key === 'Tab') {
           const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
           if (focusable.length === 0) {
@@ -319,7 +315,7 @@ const ui = {
       closeButton.addEventListener('click', onCancel);
       cancelButton.addEventListener('click', onCancel);
       submitButton.addEventListener('click', onConfirm);
-      submitButton.focus();
+      cancelButton.focus();
     });
   },
 
@@ -1222,14 +1218,23 @@ const ui = {
    * This method is used to delete a bookmark.
    *
    * @param {string} bookmarkId - the id of the bookmark
+   * @param {string} [kind] - 'warning' for redirect warnings, otherwise 'error'
    *
-   * @returns {void}
+   * @returns {Promise<boolean>} - whether the bookmark was deleted
    */
-  deleteBookmark (bookmarkId) {
-    browser.runtime.sendMessage({
-      message : 'remove',
-      bookmarkId : bookmarkId
-    });
+  async deleteBookmark (bookmarkId, kind = 'error') {
+    try {
+      await browser.runtime.sendMessage({
+        message : 'remove',
+        bookmarkId : bookmarkId
+      });
+    }
+    catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Unable to delete bookmark', error);
+
+      return false;
+    }
 
     // The number of total bookmarks will automatically be reduced by one in the onRemoved handler in background.js.
     // We also want to reduce the number of checked bookmarks so that there will never be more checked than total
@@ -1238,8 +1243,11 @@ const ui = {
     elCheckedBookmarks.textContent = checked.toString();
 
     if (ui.mode === 'broken-bookmarks') {
-      ui.adjustResultCounters(-1, 0);
+      const [errors, warnings] = RESULT_COUNTERS.getDeltas('delete', kind);
+      ui.adjustResultCounters(errors, warnings);
     }
+
+    return true;
   },
 
   /**
@@ -1248,18 +1256,29 @@ const ui = {
    * @param {string} bookmarkId - the id of the bookmark
    * @param {string} newUrl - the new url of the bookmark
    *
-   * @returns {void}
+   * @returns {Promise<boolean>} - whether the redirect was repaired
    */
-  repairRedirect (bookmarkId, newUrl) {
-    browser.runtime.sendMessage({
-      message : 'repair-redirect',
-      bookmarkId : bookmarkId,
-      newUrl : newUrl
-    });
+  async repairRedirect (bookmarkId, newUrl) {
+    try {
+      await browser.runtime.sendMessage({
+        message : 'repair-redirect',
+        bookmarkId : bookmarkId,
+        newUrl : newUrl
+      });
+    }
+    catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Unable to repair redirect', error);
+
+      return false;
+    }
 
     if (ui.mode === 'broken-bookmarks') {
-      ui.adjustResultCounters(0, -1);
+      const [errors, warnings] = RESULT_COUNTERS.getDeltas('repair-redirect');
+      ui.adjustResultCounters(errors, warnings);
     }
+
+    return true;
   },
 
   /**
@@ -1268,22 +1287,28 @@ const ui = {
    * @param {int} bookmarkId - the id of the bookmark
    * @param {string} [kind] - 'warning' for redirect warnings, otherwise 'error'
    *
-   * @returns {void}
+   * @returns {Promise<boolean>} - whether the bookmark was ignored
    */
-  ignoreBookmark (bookmarkId, kind = 'error') {
-    browser.runtime.sendMessage({
-      message : 'ignore',
-      bookmarkId : bookmarkId
-    });
+  async ignoreBookmark (bookmarkId, kind = 'error') {
+    try {
+      await browser.runtime.sendMessage({
+        message : 'ignore',
+        bookmarkId : bookmarkId
+      });
+    }
+    catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Unable to ignore bookmark', error);
+
+      return false;
+    }
 
     if (ui.mode === 'broken-bookmarks') {
-      if (kind === 'warning') {
-        ui.adjustResultCounters(0, -1);
-      }
-      else {
-        ui.adjustResultCounters(-1, 0);
-      }
+      const [errors, warnings] = RESULT_COUNTERS.getDeltas('ignore', kind);
+      ui.adjustResultCounters(errors, warnings);
     }
+
+    return true;
   },
 
   /**
@@ -1294,54 +1319,51 @@ const ui = {
    * @returns {void}
    */
   async handleActionButtonClicks (e) {
-    if (e.target.getAttribute('data-action')) {
+    const actionElement = e.target.closest('[data-action]');
+
+    if (actionElement) {
       e.preventDefault();
 
-      if (e.target.getAttribute('data-confirmation') && !ui.disableConfirmations) {
-        const confirmed = await ui.confirm(e.target.getAttribute('data-confirmation-msg'));
+      if (actionElement.getAttribute('data-confirmation') && !ui.disableConfirmations) {
+        const confirmed = await ui.confirm(actionElement.getAttribute('data-confirmation-msg'));
 
         if (!confirmed) {
           return;
         }
       }
 
-      const bookmarkId = e.target.getAttribute('data-id');
+      const bookmarkId = actionElement.getAttribute('data-id');
       const elBookmark = document.getElementById(bookmarkId);
-      const title = e.target.getAttribute('data-name');
-      const url = e.target.getAttribute('data-url');
-      const mode = e.target.getAttribute('data-mode');
+      const title = actionElement.getAttribute('data-name');
+      const url = actionElement.getAttribute('data-url');
+      const mode = actionElement.getAttribute('data-mode');
       const isWarning = elBookmark ? elBookmark.classList.contains('redirect') : false;
+      const kind = isWarning ? 'warning' : 'error';
+      let succeeded = false;
 
-      switch (e.target.getAttribute('data-action')) {
+      switch (actionElement.getAttribute('data-action')) {
         case 'edit':
           ui.showEditBookmarkOverlay(bookmarkId, title, url, mode);
           break;
         case 'delete':
-          if (elBookmark) {
-            elBookmark.remove();
-            ui.hideEmptyCategories();
-          }
-          ui.deleteBookmark(bookmarkId);
+          succeeded = await ui.deleteBookmark(bookmarkId, kind);
           break;
         case 'repair-redirect':
-          if (elBookmark) {
-            elBookmark.remove();
-            ui.hideEmptyCategories();
-          }
-          ui.repairRedirect(bookmarkId, e.target.getAttribute('data-new-url'));
+          succeeded = await ui.repairRedirect(bookmarkId, actionElement.getAttribute('data-new-url'));
           break;
         case 'ignore':
-          if (elBookmark) {
-            elBookmark.remove();
-            ui.hideEmptyCategories();
-          }
-          ui.ignoreBookmark(bookmarkId, isWarning ? 'warning' : 'error');
+          succeeded = await ui.ignoreBookmark(bookmarkId, kind);
           break;
         default:
           // do nothing
       }
+
+      if (succeeded && elBookmark) {
+        elBookmark.remove();
+        ui.hideEmptyCategories();
+      }
     }
-    else if (e.target.getAttribute('data-filter')) {
+    else if (e.target.closest('[data-filter]')) {
       ui.applyCheckboxFilter(e);
     }
   },
@@ -1370,8 +1392,12 @@ const ui = {
       if (!bookmark.classList.contains('hidden')) {
         const elNewUrl = bookmark.getElementsByClassName('new-url')[0];
         const newUrl = elNewUrl.getAttribute('href') || elNewUrl.textContent;
-        bookmark.remove();
-        ui.repairRedirect(bookmark.id, newUrl);
+        // eslint-disable-next-line no-await-in-loop
+        const repaired = await ui.repairRedirect(bookmark.id, newUrl);
+
+        if (repaired) {
+          bookmark.remove();
+        }
       }
     }
 
@@ -1400,8 +1426,12 @@ const ui = {
 
     for (const bookmark of bookmarks) {
       if (!bookmark.classList.contains('hidden')) {
-        bookmark.remove();
-        ui.deleteBookmark(bookmark.id);
+        // eslint-disable-next-line no-await-in-loop
+        const deleted = await ui.deleteBookmark(bookmark.id);
+
+        if (deleted) {
+          bookmark.remove();
+        }
       }
     }
 

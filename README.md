@@ -59,7 +59,7 @@ higher is required for the latest version of Bookmarks Organizer).**
 
 ### Shortcuts
 
-The interface can also be accessed via the keyboard. For this purpose the combination **Shift + F11** is reserved. Or
+The interface can also be accessed via the keyboard. For this purpose the combination **Alt + Shift + B** is reserved. Or
 you can open the interface via a menu entry in the tools menu.
 
 It is also possible to start individual tests directly via the address bar:

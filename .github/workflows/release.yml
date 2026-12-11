@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  # A release is the artifact users install, so a red suite or a broken archive
+  # has to stop it here instead of inside someone's Firefox.
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate the tag against the extension version
+        run: |
+          version="$(node -p "require('./src/manifest.json').version")"
+          package_version="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$package_version" ]; then
+            echo "::error::manifest.json version $version does not match package.json version $package_version"
+            exit 1
+          fi
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag v$tag does not match the extension version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # scripts/package.js is the single source of truth for what ships: the release
+      # runs it rather than keeping a second copy of the file list that can drift.
+      - name: Package and verify the extension
+        run: |
+          npm run package
+          test -f "dist/bookmarks_organizer-${version}.zip"
+
+      # Release notes are curated for users, so take the "### Version x.y.z" block
+      # for this version instead of categorising commit subjects by regex.
+      - name: Build release notes from CHANGELOG.md
+        run: |
+          node scripts/release-notes.js --version "$version" --output release-notes.md
+          test -s release-notes.md
+
+      - name: Create release
+        # Pinned by commit, not by tag: a moving tag ref would change the published
+        # workflow without a reviewable change to the release itself.
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: release-notes.md
+          files: dist/bookmarks_organizer-${{ env.version }}.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}

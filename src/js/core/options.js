@@ -1,10 +1,14 @@
 'use strict';
 
-const DEFAULT_MAX_CONCURRENT_REQUESTS = 2;
-const DEFAULT_DIRECT_REQUEST_TIMEOUT = 30;
-const FLARESOLVERR_REQUEST_TIMEOUT = 120;
-const DEFAULT_REQUEST_DELAY = 1;
-const DEFAULT_FLARESOLVERR_URL = 'http://localhost:8191/v1';
+/* global SETTINGS */
+
+const {
+  DEFAULT_FLARESOLVERR_REQUEST_TIMEOUT,
+  DEFAULT_DIRECT_REQUEST_TIMEOUT,
+  DEFAULT_FLARESOLVERR_URL,
+  DEFAULT_MAX_CONCURRENT_REQUESTS,
+  DEFAULT_REQUEST_DELAY
+} = SETTINGS;
 
 const elDebugMode = document.getElementById('debug-mode');
 const elDisableConfirmations = document.getElementById('disable-confirmations');
@@ -47,43 +51,13 @@ const options = {
    * @returns {void}
    */
   async load () {
-    const option = await browser.storage.local.get({
-      debugEnabled : false,
-      disableConfirmations : false,
-      maxConcurrentRequests : DEFAULT_MAX_CONCURRENT_REQUESTS,
-      directRequestTimeout : null,
-      flareSolverrRequestTimeout : FLARESOLVERR_REQUEST_TIMEOUT,
-      requestTimeout : null,
-      requestTimeoutBeforeFlareSolverr : null,
-      requestDelay : DEFAULT_REQUEST_DELAY,
-      useFlareSolverr : false,
-      useCloudflareDomainRouting : true,
-      directFallbackFlareSolverrJsonError : false,
-      flareSolverrUrl : DEFAULT_FLARESOLVERR_URL,
-      showFlareSolverrResult : true,
-      shuffleUrls : true,
-      loadFavicons : false
-    });
+    const option = await browser.storage.local.get(SETTINGS.getStorageDefaults());
 
     elDebugMode.checked = option.debugEnabled;
     elDisableConfirmations.checked = option.disableConfirmations;
     elMaxConcurrentRequests.value = option.maxConcurrentRequests;
-    let { directRequestTimeout } = option;
-    if (!Number.isInteger(directRequestTimeout) || directRequestTimeout <= 0) {
-      if (Number.isInteger(option.requestTimeoutBeforeFlareSolverr) && option.requestTimeoutBeforeFlareSolverr > 0) {
-        directRequestTimeout = option.requestTimeoutBeforeFlareSolverr;
-      }
-      else if (!option.useFlareSolverr && Number.isInteger(option.requestTimeout) && option.requestTimeout > 0) {
-        directRequestTimeout = option.requestTimeout;
-      }
-      else {
-        directRequestTimeout = DEFAULT_DIRECT_REQUEST_TIMEOUT;
-      }
-    }
-    let { flareSolverrRequestTimeout } = option;
-    if (!Number.isInteger(flareSolverrRequestTimeout) || flareSolverrRequestTimeout <= 0) {
-      flareSolverrRequestTimeout = FLARESOLVERR_REQUEST_TIMEOUT;
-    }
+    const directRequestTimeout = SETTINGS.getDirectRequestTimeout(option);
+    const flareSolverrRequestTimeout = SETTINGS.getFlareSolverrRequestTimeout(option);
 
     await browser.storage.local.set({
       directRequestTimeout : directRequestTimeout,
@@ -135,32 +109,28 @@ elDisableConfirmations.addEventListener('change', (e) => {
 });
 
 elMaxConcurrentRequests.addEventListener('change', (e) => {
-  const parsedValue = parseInt(e.target.value);
-  const maxConcurrentRequests = Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : DEFAULT_MAX_CONCURRENT_REQUESTS;
+  const maxConcurrentRequests = SETTINGS.normalizePositiveInteger(e.target.value, DEFAULT_MAX_CONCURRENT_REQUESTS);
 
   e.target.value = maxConcurrentRequests;
   browser.storage.local.set({ maxConcurrentRequests : maxConcurrentRequests });
 });
 
 elDirectRequestTimeout.addEventListener('change', (e) => {
-  const parsedValue = parseInt(e.target.value);
-  const requestTimeout = Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : DEFAULT_DIRECT_REQUEST_TIMEOUT;
+  const requestTimeout = SETTINGS.normalizePositiveInteger(e.target.value, DEFAULT_DIRECT_REQUEST_TIMEOUT);
 
   e.target.value = requestTimeout;
   browser.storage.local.set({ directRequestTimeout : requestTimeout });
 });
 
 elFlareSolverrRequestTimeout.addEventListener('change', (e) => {
-  const parsedValue = parseInt(e.target.value);
-  const requestTimeout = Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : FLARESOLVERR_REQUEST_TIMEOUT;
+  const requestTimeout = SETTINGS.normalizePositiveInteger(e.target.value, DEFAULT_FLARESOLVERR_REQUEST_TIMEOUT);
 
   e.target.value = requestTimeout;
   browser.storage.local.set({ flareSolverrRequestTimeout : requestTimeout });
 });
 
 elRequestDelay.addEventListener('change', (e) => {
-  const parsedValue = parseInt(e.target.value);
-  const requestDelay = Number.isInteger(parsedValue) && parsedValue >= 0 ? parsedValue : DEFAULT_REQUEST_DELAY;
+  const requestDelay = SETTINGS.normalizeNonNegativeInteger(e.target.value, DEFAULT_REQUEST_DELAY);
 
   e.target.value = requestDelay;
   browser.storage.local.set({ requestDelay : requestDelay });
@@ -194,21 +164,7 @@ elLoadFavicons.addEventListener('change', (e) => {
 });
 
 elFlareSolverrUrl.addEventListener('change', (e) => {
-  let flareSolverrUrl = DEFAULT_FLARESOLVERR_URL;
-
-  try {
-    const parsedUrl = new URL(e.target.value);
-    if ((parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') && !parsedUrl.username && !parsedUrl.password) {
-      if (parsedUrl.pathname === '/') {
-        parsedUrl.pathname = '/v1';
-      }
-
-      flareSolverrUrl = parsedUrl.href.replace(/\/$/, '');
-    }
-  }
-  catch (error) {
-    // Keep the default URL when the configured value is invalid.
-  }
+  const flareSolverrUrl = SETTINGS.normalizeFlareSolverrUrl(e.target.value);
 
   e.target.value = flareSolverrUrl;
   browser.storage.local.set({ flareSolverrUrl : flareSolverrUrl });

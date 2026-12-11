@@ -41,8 +41,6 @@ const i18n = {
    * @returns {void}
    */
   translate () {
-    document.removeEventListener('DOMContentLoaded', i18n.translate);
-
     // text node translation
     const nodes = document.querySelectorAll('[data-i18n]');
 

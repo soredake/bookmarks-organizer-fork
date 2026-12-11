@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const PROJECT_ROOT = path.join(__dirname, '..');
 const STATUS_SOURCE = readFileSync(path.join(PROJECT_ROOT, 'src', 'js', 'core', 'status.js'), 'utf8');
+const SETTINGS_SOURCE = readFileSync(path.join(PROJECT_ROOT, 'src', 'js', 'lib', 'settings.js'), 'utf8');
 const BACKGROUND_SOURCE = readFileSync(path.join(PROJECT_ROOT, 'src', 'js', 'core', 'background.js'), 'utf8');
 
 const noop = () => {};
@@ -127,6 +128,7 @@ function loadOrganizer () {
   });
 
   vm.runInContext(STATUS_SOURCE, context, { filename : 'status.js' });
+  vm.runInContext(SETTINGS_SOURCE, context, { filename : 'settings.js' });
   vm.runInContext(BACKGROUND_SOURCE, context, { filename : 'background.js' });
 
   return vm.runInContext('bookmarksorganizer', context);
@@ -199,6 +201,22 @@ test('buildResultArray nests children under their parents', () => {
   assert.equal(tree[0].children.length, 1);
   assert.equal(tree[0].children[0].id, '2');
   assert.equal(tree[0].children[0].children.length, 0);
+});
+
+test('buildResultArray does not mutate the source bookmarks', () => {
+  const folder = { id : '1', title : 'Menu', children : [{ id : '2' }] };
+  const bookmark = { id : '2', parentId : '1', title : 'Child', url : 'https://example.com' };
+  const tree = organizer.buildResultArray([folder, bookmark]);
+
+  assert.deepEqual(folder.children, [{ id : '2' }]);
+  assert.equal(bookmark.children, undefined);
+  assert.notStrictEqual(tree[0], folder);
+  assert.notStrictEqual(tree[0].children[0], bookmark);
+});
+
+test('skip list patterns are compiled once', () => {
+  assert.ok(organizer.skipListRegexes.length > 0);
+  assert.ok(organizer.skipListRegexes.some((pattern) => pattern.test('https://addons.mozilla.org/firefox/')));
 });
 
 test('buildResultArray keeps bookmarks with unknown parents at the root', () => {

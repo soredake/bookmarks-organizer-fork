@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Denetim durduruldu. Şimdiye kadar toplanan sonuçlar gösteriliyor."
   },
+  "check_stopping": {
+    "message": "Durduruluyor…"
+  },
   "close_overlay": {
     "message": "Kapat"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Onay"
   },
   "edit_bookmark": {
     "message": "Yer imini düzenle"

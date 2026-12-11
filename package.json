@@ -17,6 +17,9 @@
     "url": "https://github.com/cadeyrn/bookmarks-organizer/"
   },
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "browserslist": [
     "Firefox >= 115"
   ],
@@ -45,6 +48,8 @@
     "lint:js": "cross-env ESLINT_USE_FLAT_CONFIG=false eslint src/js",
     "lint:css": "stylelint \"src/css/*.css\" --config .stylelintrc.json --formatter string",
     "lint:webext": "cd src && web-ext lint",
+    "package": "node scripts/package.js",
+    "release:notes": "node scripts/release-notes.js",
     "run:nightly": "cd src && web-ext run --firefox=nightly",
     "run:beta": "cd src && web-ext run --firefox=beta",
     "run:stable": "cd src && web-ext run --firefox=firefox",

@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Controle gestopt. De tot nu toe verzamelde resultaten worden weergegeven."
   },
+  "check_stopping": {
+    "message": "Stoppen…"
+  },
   "close_overlay": {
     "message": "Sluiten"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Bevestiging"
   },
   "edit_bookmark": {
     "message": "Bladwijzer bewerken"

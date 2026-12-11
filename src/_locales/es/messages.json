@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Comprobación detenida. Se muestran los resultados obtenidos hasta ahora."
   },
+  "check_stopping": {
+    "message": "Deteniendo…"
+  },
   "close_overlay": {
     "message": "Cerrar"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "Aceptar"
+  },
+  "confirmation_title": {
+    "message": "Confirmación"
   },
   "edit_bookmark": {
     "message": "Editar marcador"

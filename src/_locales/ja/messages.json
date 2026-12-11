@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "チェックを停止しました。ここまでに収集した結果を表示しています。"
   },
+  "check_stopping": {
+    "message": "停止しています…"
+  },
   "close_overlay": {
     "message": "閉じる"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "確認"
   },
   "edit_bookmark": {
     "message": "ブックマークの編集"

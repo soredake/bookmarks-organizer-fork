@@ -1,0 +1,63 @@
+name: Tests
+
+# build.yml already lints, tests and publishes an artifact for every push; this
+# workflow adds the same gates to pull requests, plus the archive and release-note
+# checks that the release workflow depends on.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 is the floor declared by web-ext; 22 matches the current LTS line.
+        node-version: [20, 22]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+  # The release workflow uploads whatever `npm run package` produced, so this builds
+  # an archive on Linux and checks it: the manifest and every file it references are
+  # inside, no development files leaked in, and the manifest and package versions agree.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and verify the archive
+        run: npm run package
+
+      # The release job publishes these notes, so a version without a changelog
+      # section fails here rather than halfway through a tag build.
+      - name: Check CHANGELOG.md has notes for the current version
+        run: node scripts/release-notes.js > /dev/null

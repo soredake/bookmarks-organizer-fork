@@ -13,8 +13,15 @@
 - fixed deleting a bookmark driving the checked counter below zero and leaving the error and warning counters stale
 - fixed the "Stop" button discarding the final result once it arrived
 - fixed favicon-loading tabs staying open when the background script restarted mid-check
+- fixed deleting a redirect decrementing the error counter instead of the warning counter
+- fixed the results page showing "Stopping..." and the confirmation dialog label untranslated in every language
+- fixed a failed check leaving the UI stuck in the checking state when setup threw before the scan started
+- fixed duplicate and empty-name scans reusing bookmark data cached by an earlier scan
+- removed the settings "Save" button, which reloaded the page because every option already saves on change
 
 #### Enhancements
+
+- the keyboard shortcut is now `Alt+Shift+B`; the old `Shift+F11` conflicted with leaving full screen
 
 - worked around a Firefox bug that caused a missing menu item in the tools menu under certain circumstances, fixes
   [#240](https://github.com/cadeyrn/bookmarks-organizer/issues/240)
@@ -27,6 +34,10 @@
 
 - removed no longer needed workaround for Firefox 117 compatibility, fixes
   [#230](https://github.com/cadeyrn/bookmarks-organizer/issues/230)
+- added a shared settings module so the background script and the options page cannot drift apart
+- precompiled the skip list, serialized whitelist writes, capped stored FlareSolverr debug bodies and removed dead code
+- linted HTML scripts now fail CI on findings, and locale files are checked for missing or empty strings
+- added `AGENTS.md` describing the architecture, conventions, testing and release process
 
 #### Notable Changes
 

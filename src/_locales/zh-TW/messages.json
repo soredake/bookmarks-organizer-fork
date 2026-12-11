@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "檢查已停止。正在顯示目前收集到的結果。"
   },
+  "check_stopping": {
+    "message": "正在停止…"
+  },
   "close_overlay": {
     "message": "關閉"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "確定"
+  },
+  "confirmation_title": {
+    "message": "確認"
   },
   "edit_bookmark": {
     "message": "編輯書籤"

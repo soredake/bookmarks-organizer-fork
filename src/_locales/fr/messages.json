@@ -74,6 +74,9 @@
   "check_stopped": {
     "message": "Vérification arrêtée. Affichage des résultats obtenus jusqu’ici."
   },
+  "check_stopping": {
+    "message": "Arrêt en cours…"
+  },
   "close_overlay": {
     "message": "Fermer"
   },
@@ -82,6 +85,9 @@
   },
   "confirm_btn_ok": {
     "message": "OK"
+  },
+  "confirmation_title": {
+    "message": "Confirmation"
   },
   "edit_bookmark": {
     "message": "Modifier marque-page"
