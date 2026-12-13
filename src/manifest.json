@@ -48,7 +48,7 @@
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "bookmarksorganizer@agenedia.com",
+      "id": "bookmarks-organizer-fork@users.noreply.github.com",
       "strict_min_version": "115.0",
       "data_collection_permissions": {
         "required": ["none"]

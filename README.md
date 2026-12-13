@@ -1,6 +1,9 @@
-# Firefox Add-on: Bookmarks Organizer (WebExtension)
+# Firefox Add-on: Bookmarks Organizer Fork (WebExtension)
 
 <img src="src/images/logo-large.png" alt="Logo" width="400" border="0" />
+
+_This is a community fork of [Bookmarks Organizer](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/)
+by Sören Hentzschel, continued under the Mozilla Public License 2.0. See [Fork features](#fork-features) below._
 
 ## Support the development
 
@@ -149,7 +152,7 @@ The storage permission is needed so that Bookmarks Organizer can store settings 
 
 ## Download
 
-[Download Bookmarks Organizer](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/)
+[Download Bookmarks Organizer Fork](https://addons.mozilla.org/firefox/addon/bookmarks-organizer-fork@users.noreply.github.com/)
 
 ## Release Notes
 
