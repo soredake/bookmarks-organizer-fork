@@ -18,11 +18,31 @@
 - fixed a failed check leaving the UI stuck in the checking state when setup threw before the scan started
 - fixed duplicate and empty-name scans reusing bookmark data cached by an earlier scan
 - removed the settings "Save" button, which reloaded the page because every option already saves on change
+- fixed the check results and scan state disappearing when the page was left and re-entered, for example by opening
+  the settings page
+- fixed progress and status reporting when a scan was stopped, including checks interrupted mid-request that were
+  never counted
+- fixed the filter label layout in translated locales and the return button on the options page
+- fixed the Cloudflare-protected domain count display and its translations
 
 #### Enhancements
 
+- added optional FlareSolverr integration: checks still go directly to websites first, and only requests that hit a
+  Cloudflare challenge are sent to a configured FlareSolverr instance
+- added request controls for the maximum number of simultaneous requests, the delay between requests, and separate
+  timeouts for direct (30 s) and FlareSolverr (120 s) requests, fixes
+  [#242](https://github.com/cadeyrn/bookmarks-organizer/issues/242)
+- added retry logic for transient network failures, pauses rate-limited hosts, and shows the browser's network error
+  codes when a request fails
+- redirects are now followed, and their final destination is shown instead of a misleading HTTP 200
+- added a "Stop" button that cancels queued work immediately and keeps the results collected so far
+- added optional favicon loading that visits bookmarks in inactive tabs so Firefox can cache their favicons
+- added diagnostics for invalid FlareSolverr responses and controls for the remembered Cloudflare-protected domains
+- bookmarks from the same Cloudflare-protected domain are now scheduled together to reduce the load on those sites
+- settings now open in a separate tab, so the results of a finished check stay visible in the main tab
+- completed the missing translations of the fork's strings in all 18 locales
+- the control bar buttons now use sentence case and share one styling
 - the keyboard shortcut is now `Alt+Shift+B`; the old `Shift+F11` conflicted with leaving full screen
-
 - worked around a Firefox bug that caused a missing menu item in the tools menu under certain circumstances, fixes
   [#240](https://github.com/cadeyrn/bookmarks-organizer/issues/240)
 - result links now only open http, https, ftp and place URLs, and action links are keyboard reachable
@@ -43,17 +63,26 @@
 #### Notable Changes
 
 - changed copyright year from 2023 to 2024, fixes [#241](https://github.com/cadeyrn/bookmarks-organizer/issues/241)
+- this is the first release of the community fork, which continues the project under the Mozilla Public License 2.0
+- renamed the add-on to "Bookmarks Organizer Fork" to distinguish it from the original listing on addons.mozilla.org
 
 #### Dependencies
 
-- updated eslint from version 8.48.0 to 8.56.0
-- updated gulp-eslint-new from version 1.8.3 to 1.9.0
-- updated stylelint from version 15.10.3 to 15.11.0
-- updated stylelint-order from version 6.0.3 to 6.0.4
-- updated web-ext from version 7.6.2 to 7.11.0
+- updated eslint from version 8.48.0 to 9.39.5
+- updated eslint-plugin-compat from version 4.2.0 to 7.0.2
+- updated eslint-plugin-no-unsanitized from version 4.0.2 to 4.1.5
+- updated eslint-plugin-promise from version 6.1.1 to 7.3.0
+- updated jsdoc from version 4.0.2 to 4.0.5
+- updated stylelint from version 15.10.3 to 17.16.0
+- updated stylelint-csstree-validator from version 3.0.0 to 4.0.0
+- updated stylelint-order from version 6.0.3 to 9.0.0
+- updated web-ext from version 7.6.2 to 10.9.0
+- added cross-env so the JavaScript lint step sets its environment variable the same way on Windows and Linux
+- removed the gulp toolchain: gulp, gulp-eslint-new, gulp-htmllint, gulp-jsdoc3 and gulp-stylelint were replaced by
+  plain npm scripts
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v4.1.1...v4.2.0)<br />
-[Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-4.2.0)
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v4.1.1...v4.2.0)<br />
+[Download Signed WebExtension](https://addons.mozilla.org/firefox/addon/bookmarks-organizer-fork@users.noreply.github.com/)
 
 ---
 
