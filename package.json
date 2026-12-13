@@ -3,18 +3,18 @@
   "version": "4.2.0",
   "description": "With the Bookmarks Organizer it's easy to put order in your bookmarks. The Bookmarks Organizer finds no longer working bookmarks, redirects, duplicates and more!",
   "author": {
-    "name": "Sören Hentzschel",
-    "email": "kontakt@agenedia.com",
-    "url": "https://firefox.agenedia.com"
+    "name": "torokoshka",
+    "email": "torokoshkaa@gmail.com",
+    "url": "https://github.com/soredake/bookmarks-organizer-fork"
   },
-  "homepage": "https://www.soeren-hentzschel.at/firefox-webextensions/bookmarks-organizer/?utm_campaign=webext&utm_term=bookmarksorganizer",
+  "homepage": "https://github.com/soredake/bookmarks-organizer-fork",
   "bugs": {
-    "email": "kontakt@agenedia.com"
+    "url": "https://github.com/soredake/bookmarks-organizer-fork/issues"
   },
   "license": "MPL 2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cadeyrn/bookmarks-organizer/"
+    "url": "https://github.com/soredake/bookmarks-organizer-fork/"
   },
   "private": true,
   "engines": {
