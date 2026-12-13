@@ -48,6 +48,8 @@ src/
   js/lib/result-counters.js error/warning counter deltas, pure and unit tested
 scripts/
   package.js               web-ext build + verifies every manifest/HTML asset is in the zip
+  release.js               release gates + changelog dating + tag + GitHub release
+  amo-publish.js           web-ext sign + AMO submission (idempotent)
   release-notes.js         extracts the CHANGELOG section for a version
   lint-html.js             htmllint runner (exits non-zero on findings)
 test/                      node:test suites, VM-loaded source files
@@ -145,8 +147,17 @@ parity. When adding a source file that `background.js` depends on, load it in th
 - `npm run release:notes -- <version>` prints the CHANGELOG section used by `release.yml`.
 - Version lives in **three** places and must match: `src/manifest.json`, `package.json`, and the
   top CHANGELOG heading. Release workflow validates all three against the `v*` tag.
+- `npm run release` publishes: it runs the `lint`, `test` and `package` gates, dates the CHANGELOG
+  section for the manifest version (`(TBD)` → release date), commits that as `release: <version>`,
+  tags `v<version>`, pushes branch and tag, and creates the GitHub release from the CHANGELOG
+  section. `--check` runs the gates only, `--dry-run` prints the plan, `--yes` skips the prompt.
+  The release commit must already be pushed before the tag is created, so a dirty tree fails early.
+- AMO publishing is the `amo` job in `release.yml`: `npm run amo` signs via `web-ext sign` and
+  submits with `WEB_EXT_API_KEY`/`WEB_EXT_API_SECRET` (repository secrets). It is idempotent —
+  it exits early when the AMO listing already carries the manifest version.
 - CI: `build.yml` lints/tests/packages on every push; `test.yml` adds the same gates on Node 22
-  plus archive and release-note checks on pull requests; `release.yml` publishes on `v<version>`.
+  plus archive and release-note checks on pull requests; `release.yml` publishes on `v<version>`
+  and then submits the signed build to AMO.
 - Do not add a build/bundling step; the extension is loaded and packaged straight from `src/`.
 
 ## Gotchas

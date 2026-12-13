@@ -41,6 +41,7 @@
     "web-ext": "10.9.0"
   },
   "scripts": {
+    "amo": "node scripts/amo-publish.js",
     "build": "cd src && web-ext build --overwrite-dest -a ../dist",
     "docs": "jsdoc -c jsdoc.json CHANGELOG.md README.md -r src/js",
     "lint": "npm-run-all lint:*",
@@ -49,6 +50,8 @@
     "lint:css": "stylelint \"src/css/*.css\" --config .stylelintrc.json --formatter string",
     "lint:webext": "cd src && web-ext lint",
     "package": "node scripts/package.js",
+    "release": "node scripts/release.js",
+    "release:check": "node scripts/release.js --check",
     "release:notes": "node scripts/release-notes.js",
     "run:nightly": "cd src && web-ext run --firefox=nightly",
     "run:beta": "cd src && web-ext run --firefox=beta",

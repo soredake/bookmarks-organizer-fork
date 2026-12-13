@@ -73,3 +73,44 @@ jobs:
           body_path: release-notes.md
           files: dist/bookmarks_organizer-${{ env.version }}.zip
           prerelease: ${{ contains(github.ref_name, '-') }}
+
+  # The signed build goes to Mozilla Add-ons after the GitHub release exists. The
+  # submission is idempotent: scripts/amo-publish.js exits 0 when the manifest
+  # version is already the latest on AMO, so rerunning this job never submits twice.
+  amo:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate the tag against the extension version
+        run: |
+          version="$(node -p "require('./src/manifest.json').version")"
+          package_version="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$package_version" ]; then
+            echo "::error::manifest.json version $version does not match package.json version $package_version"
+            exit 1
+          fi
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag v$tag does not match the extension version $version"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Submit the signed build to addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: node scripts/amo-publish.js
