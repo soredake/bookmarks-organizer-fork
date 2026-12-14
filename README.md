@@ -17,8 +17,8 @@ Bookmarks Organizer. Thank you very much!**
 With the Bookmarks Organizer, it's easy to put order in your bookmarks. The Bookmarks Organizer finds no longer working
 bookmarks, redirects, duplicates and more!
 
-**Bookmarks Organizer is a WebExtension and compatible with Firefox Browser 60 and higher (Firefox Browser 140 or
-higher is required for the latest version of Bookmarks Organizer, Firefox for Android 142 or higher on Android).**
+**Bookmarks Organizer is a WebExtension for Firefox. The current release requires Firefox 140 or later, or Firefox for
+Android 142 or later.**
 
 ### Features
 
@@ -129,14 +129,14 @@ is needed to read and modify the bookmarks.
 
 The permission to access the browser tabs is needed so that Bookmarks Organizer can jump to the already opened settings
 page if the settings page is already opened in another tab and you click the button to open Bookmarks Organizer's
-settings.
+settings. It is also used to open pages of bookmarks in a tab without switching to them.
 
-#### optional permissions
-
-##### access your data for all sites
+##### access your data for all websites
 
 The add-on checks the bookmarks by sending a request to the appropriate URLs. This cannot work without the permission
-to access these sites. Bookmarks Organizer asks at runtime for this permission if you want to execute this check.
+to access these sites, so the manifest declares host access for all websites and Firefox asks for it when the add-on is
+installed. The results page requests the same access before the first check, which Firefox resolves without a prompt
+once the install-time permission is in place.
 
 #### silent permissions
 
@@ -151,6 +151,17 @@ interface.
 ##### storage
 
 The storage permission is needed so that Bookmarks Organizer can store settings and exceptions.
+
+##### alarms
+_(since 4.2.0)_
+
+The alarms permission backs the watchdog that ends a FlareSolverr request whose deadline has passed. If alarms are
+unavailable the per-request timeout still applies.
+
+##### webRequest
+
+The webRequest permission lets the add-on observe failed requests while it checks a bookmark, so it can tell an
+unreachable site from a broken link.
 
 ## Download
 
