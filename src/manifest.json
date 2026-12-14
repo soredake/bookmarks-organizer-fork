@@ -7,8 +7,8 @@
     "48": "images/icon.svg"
   },
   "developer": {
-    "name": "Sören Hentzschel",
-    "url": "https://www.soeren-hentzschel.at/firefox-webextensions/bookmarks-organizer/?utm_campaign=webext&utm_term=bookmarksorganizer"
+    "name": "soredake",
+    "url": "https://github.com/soredake/bookmarks-organizer-fork"
   },
   "background": {
     "scripts": ["js/core/status.js", "js/lib/settings.js", "js/core/background.js"]
