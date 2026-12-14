@@ -1,4 +1,4 @@
-### Version 4.2.0 (TBD)
+### Version 4.2.0 (2026-12-14)
 
 #### Bugfixes
 
