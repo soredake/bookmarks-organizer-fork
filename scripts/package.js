@@ -84,6 +84,10 @@ function readArchiveEntries(archivePath) {
 /**
  * Builds the extension archive with web-ext.
  *
+ * web-ext names the archive after the manifest name, so the file name is only
+ * known after the build: drop stale archives for this version first, then
+ * require exactly one match.
+ *
  * @param {string} version - the version taken from the manifest
  * @returns {string} - the path of the built archive
  */
@@ -92,6 +96,14 @@ function buildArchive(version) {
 
   if (!fs.existsSync(webExt)) {
     throw new Error('web-ext is not installed, run npm ci first');
+  }
+
+  if (fs.existsSync(artifactsDirectory)) {
+    for (const entry of fs.readdirSync(artifactsDirectory)) {
+      if (entry.endsWith(`-${version}.zip`)) {
+        fs.unlinkSync(path.join(artifactsDirectory, entry));
+      }
+    }
   }
 
   const result = spawnSync(process.execPath, [webExt, 'build', '--overwrite-dest', '--artifacts-dir', artifactsDirectory], {
@@ -103,13 +115,15 @@ function buildArchive(version) {
     throw new Error('web-ext build failed');
   }
 
-  const archivePath = path.join(artifactsDirectory, `bookmarks_organizer-${version}.zip`);
+  const archives = fs.existsSync(artifactsDirectory)
+    ? fs.readdirSync(artifactsDirectory).filter((entry) => entry.endsWith(`-${version}.zip`))
+    : [];
 
-  if (!fs.existsSync(archivePath)) {
-    throw new Error(`web-ext did not create ${archivePath}`);
+  if (archives.length !== 1) {
+    throw new Error(`web-ext did not create exactly one ${version} archive in ${artifactsDirectory} (found ${archives.length})`);
   }
 
-  return archivePath;
+  return path.join(artifactsDirectory, archives[0]);
 }
 
 /**

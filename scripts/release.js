@@ -180,10 +180,12 @@ function runGates (version) {
     runGate(task);
   }
 
-  const archive = path.join(artifactsDirectory, `bookmarks_organizer-${version}.zip`);
+  const archives = fs.existsSync(artifactsDirectory)
+    ? fs.readdirSync(artifactsDirectory).filter((entry) => entry.endsWith(`-${version}.zip`))
+    : [];
 
-  if (!fs.existsSync(archive)) {
-    throw new Error(`the package gate did not produce ${archive}`);
+  if (archives.length !== 1) {
+    throw new Error(`the package gate did not produce exactly one ${version} archive in ${artifactsDirectory} (found ${archives.length})`);
   }
 }
 

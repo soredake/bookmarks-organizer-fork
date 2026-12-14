@@ -12,7 +12,7 @@ Node.js 22 or newer is required (`package.json` enforces this; CI runs Node 22).
 npm ci
 npm run lint        # JS, CSS, HTML and web-ext validation
 npm test            # node:test, no network and no browser required
-npm run package     # builds dist/bookmarks_organizer-<version>.zip
+npm run package     # builds dist/bookmarks_organizer_fork-<version>.zip (web-ext names the archive after the manifest)
 ```
 
 Single suites:
@@ -142,7 +142,8 @@ parity. When adding a source file that `background.js` depends on, load it in th
 
 ## Packaging and release
 
-- `npm run package` overwrites `dist/bookmarks_organizer-<version>.zip` and fails if a manifest
+- `npm run package` replaces `dist/*-<version>.zip` (web-ext derives the file name from the
+  manifest name, so it is `bookmarks_organizer_fork-<version>.zip` here) and fails if a manifest
   or HTML reference is missing from the archive.
 - `npm run release:notes -- <version>` prints the CHANGELOG section used by `release.yml`.
 - Version lives in **three** places and must match: `src/manifest.json`, `package.json`, and the

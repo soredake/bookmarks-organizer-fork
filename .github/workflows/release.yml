@@ -54,7 +54,13 @@ jobs:
       - name: Package and verify the extension
         run: |
           npm run package
-          test -f "dist/bookmarks_organizer-${version}.zip"
+          # web-ext names the archive after the manifest name; resolve it by version.
+          shopt -s nullglob
+          archives=(dist/*-"${version}".zip)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "expected exactly one archive for ${version}, found ${#archives[@]}"
+            exit 1
+          fi
 
       # Release notes are curated for users, so take the "### Version x.y.z" block
       # for this version instead of categorising commit subjects by regex.
@@ -71,7 +77,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           body_path: release-notes.md
-          files: dist/bookmarks_organizer-${{ env.version }}.zip
+          files: dist/*-${{ env.version }}.zip
           prerelease: ${{ contains(github.ref_name, '-') }}
 
   # The signed build goes to Mozilla Add-ons after the GitHub release exists. The

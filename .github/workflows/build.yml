@@ -37,8 +37,15 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           short_sha="${GITHUB_SHA:0:7}"
+          # web-ext names the archive after the manifest name; resolve it by version.
+          shopt -s nullglob
+          archives=(dist/*-"${version}".zip)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "expected exactly one archive for ${version}, found ${#archives[@]}"
+            exit 1
+          fi
           archive_name="bookmarks_organizer-${version}-${short_sha}.zip"
-          mv "dist/bookmarks_organizer-${version}.zip" "dist/${archive_name}"
+          mv "${archives[0]}" "dist/${archive_name}"
           echo "name=${archive_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifact
