@@ -57,7 +57,7 @@ jobs:
       - name: Build and verify the archive
         run: npm run package
 
-      # The release job publishes these notes, so a version without a changelog
-      # section fails here rather than halfway through a tag build.
-      - name: Check CHANGELOG.md has notes for the current version
-        run: node scripts/release-notes.js > /dev/null
+      # Entries live under "### Unreleased" until the release commit dates them; the
+      # release job publishes that dated section.
+      - name: Check CHANGELOG.md has an Unreleased section
+        run: grep -q '^### Unreleased$' CHANGELOG.md

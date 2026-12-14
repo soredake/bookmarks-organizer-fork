@@ -48,7 +48,7 @@ src/
   js/lib/result-counters.js error/warning counter deltas, pure and unit tested
 scripts/
   package.js               web-ext build + verifies every manifest/HTML asset is in the zip
-  release.js               release gates + changelog dating + tag + GitHub release
+  release.js               release gates + changelog move + tag + GitHub release
   amo-publish.js           web-ext sign + AMO submission (idempotent)
   release-notes.js         extracts the CHANGELOG section for a version
   lint-html.js             htmllint runner (exits non-zero on findings)
@@ -146,10 +146,18 @@ parity. When adding a source file that `background.js` depends on, load it in th
   manifest name, so it is `bookmarks_organizer_fork-<version>.zip` here) and fails if a manifest
   or HTML reference is missing from the archive.
 - `npm run release:notes -- <version>` prints the CHANGELOG section used by `release.yml`.
-- Version lives in **three** places and must match: `src/manifest.json`, `package.json`, and the
-  top CHANGELOG heading. Release workflow validates all three against the `v*` tag.
-- `npm run release` publishes: it runs the `lint`, `test` and `package` gates, dates the CHANGELOG
-  section for the manifest version (`(TBD)` → release date), commits that as `release: <version>`,
+- Entries for the next release go under `### Unreleased` at the top of `CHANGELOG.md` and stay
+  there until the `v<version>` tag exists. The dated heading is what `release.yml` publishes
+  verbatim, so dating it early puts a release date on notes that never shipped.
+- The release commit does the whole move at once: `### Unreleased` becomes
+  `### Version <version> (<date>)` with the date of that run, then the tag is created and pushed.
+- A dated section with no tag is wrong: fold its entries back under `### Unreleased` and drop the
+  date.
+- Version lives in **two** places and must match: `src/manifest.json` and `package.json`. The
+  release script takes the version from them and stamps the changelog heading; `release.yml`
+  validates both against the `v*` tag.
+- `npm run release` publishes: it runs the `lint`, `test` and `package` gates, moves `### Unreleased`
+  to the dated heading for the manifest version, commits that as `release: <version>`,
   tags `v<version>`, pushes branch and tag, and creates the GitHub release from the CHANGELOG
   section. `--check` runs the gates only, `--dry-run` prints the plan, `--yes` skips the prompt.
   The release commit must already be pushed before the tag is created, so a dirty tree fails early.

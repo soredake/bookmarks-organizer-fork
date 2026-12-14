@@ -1,8 +1,8 @@
 'use strict';
 
-// Cuts a release of the extension: validates the version, runs the gates, dates the
-// changelog entry, commits and tags it, publishes to GitHub and watches the release
-// workflow.
+// Cuts a release of the extension: validates the version, runs the gates, moves the
+// Unreleased changelog section to its dated heading, commits and tags it, publishes to
+// GitHub and watches the release workflow.
 //
 // Mirrors the release script of the Vortex_Fallout76 repository:
 //
@@ -249,7 +249,11 @@ function tagExists (tag) {
 }
 
 /**
- * Converts the changelog placeholder date of the release section into the release date.
+ * Turns the Unreleased section of the changelog into the dated release section.
+ *
+ * Entries live under "### Unreleased" until the release commit dates them: the
+ * release workflow publishes the dated section verbatim, so a heading is dated
+ * only where its tag is created.
  *
  * @param {string} text - the whole changelog
  * @param {string} version - the release version
@@ -257,24 +261,23 @@ function tagExists (tag) {
  * @returns {string} - the updated changelog
  */
 function changelogWithRelease (text, version, date) {
-  const heading = `### Version ${version} (TBD)`;
+  const heading = '### Unreleased';
   const lines = text.split('\n');
   const index = lines.findIndex((line) => line.trimEnd() === heading);
+  const existing = lines.findIndex((line) => line.startsWith(`### Version ${version} (`));
+
+  if (existing !== -1) {
+    throw new Error(`the CHANGELOG already has a section for ${version}; entries belong under "${heading}" until the tag exists`);
+  }
 
   if (index === -1) {
-    const dated = lines.findIndex((line) => line.startsWith(`### Version ${version} (`));
-
-    if (dated !== -1) {
-      throw new Error(`the CHANGELOG entry for ${version} is already dated; inspect the git state before rerunning`);
-    }
-
     throw new Error(`the CHANGELOG has no "${heading}" section`);
   }
 
   let end = lines.length;
 
   for (let scan = index + 1; scan < lines.length; scan += 1) {
-    if (/^### Version /.test(lines[scan]) || lines[scan].trim() === '---') {
+    if (/^#{2,3} /.test(lines[scan]) || lines[scan].trim() === '---') {
       end = scan;
       break;
     }
@@ -283,7 +286,7 @@ function changelogWithRelease (text, version, date) {
   const hasEntries = lines.slice(index + 1, end).some((line) => line.startsWith('- '));
 
   if (!hasEntries) {
-    throw new Error(`the CHANGELOG section for ${version} has no entries`);
+    throw new Error(`the CHANGELOG "${heading}" section has no entries to release`);
   }
 
   lines[index] = `### Version ${version} (${date})`;
@@ -467,7 +470,7 @@ async function main () {
       printPlan([
         `version ${version} (manifest and package.json agree), branch ${branch}, newest tag ${newest || 'none'}`,
         `gates: ${GATE_TASKS.map((task) => `npm run ${task}`).join(', ')} plus the dist archive check`,
-        `CHANGELOG: "${`### Version ${version} (TBD)`}" becomes "${`### Version ${version} (${date})`}"`,
+        `CHANGELOG: "### Unreleased" becomes "### Version ${version} (${date})"`,
         `commit "release: ${version}" and tag "${tag}"`,
         `push ${branch} and ${tag} to origin, watch the release workflow, print the release URL, fast-forward ${branch}`
       ]);

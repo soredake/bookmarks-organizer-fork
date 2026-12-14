@@ -10,7 +10,7 @@ const release = require(path.join(PROJECT_ROOT, 'scripts', 'release.js'));
 const amoPublish = require(path.join(PROJECT_ROOT, 'scripts', 'amo-publish.js'));
 
 const FIXTURE_CHANGELOG = [
-  '### Version 9.9.9 (TBD)',
+  '### Unreleased',
   '',
   '#### Enhancements',
   '',
@@ -24,11 +24,12 @@ const FIXTURE_CHANGELOG = [
   '- the first release'
 ].join('\n');
 
-test('changelogWithRelease dates the release section', () => {
+test('changelogWithRelease moves Unreleased to the dated release section', () => {
   const updated = release.changelogWithRelease(FIXTURE_CHANGELOG, '9.9.9', '2026-12-13');
 
   assert.ok(updated.startsWith('### Version 9.9.9 (2026-12-13)\n'));
   assert.ok(updated.includes('- a new feature'));
+  assert.ok(!updated.includes('### Unreleased'));
   assert.ok(updated.includes('### Version 1.0.0 (2020-01-01)'));
 });
 
@@ -51,22 +52,24 @@ test('parseGithubRepository extracts owner and repo from remote URLs', () => {
   );
 });
 
-test('changelogWithRelease fails without a release section', () => {
+test('changelogWithRelease fails without an Unreleased section', () => {
+  const dated = '### Version 1.0.0 (2020-01-01)\n\n- the first release\n';
+
   assert.throws(
-    () => release.changelogWithRelease(FIXTURE_CHANGELOG, '4.2.0', '2026-12-13'),
-    /has no "### Version 4\.2\.0 \(TBD\)" section/
+    () => release.changelogWithRelease(dated, '4.2.0', '2026-12-13'),
+    /has no "### Unreleased" section/
   );
 });
 
-test('changelogWithRelease fails when the section is already dated', () => {
+test('changelogWithRelease fails when a section for the version already exists', () => {
   assert.throws(
     () => release.changelogWithRelease(FIXTURE_CHANGELOG, '1.0.0', '2026-12-13'),
-    /already dated/
+    /already has a section for 1\.0\.0/
   );
 });
 
-test('changelogWithRelease fails when the section has no entries', () => {
-  const empty = '### Version 9.9.9 (TBD)\n\n#### Enhancements\n\n(nothing yet)\n\n---\n';
+test('changelogWithRelease fails when Unreleased has no entries', () => {
+  const empty = '### Unreleased\n\n#### Enhancements\n\n(nothing yet)\n\n---\n';
 
   assert.throws(
     () => release.changelogWithRelease(empty, '9.9.9', '2026-12-13'),
@@ -102,12 +105,8 @@ test('the manifest exposes a usable id and a plain version', () => {
   assert.match(id, /^[^@]+@[^@]+$/);
 });
 
-test('the changelog carries a section for the manifest version', () => {
-  const { version } = amoPublish.readExtension();
+test('the changelog keeps an Unreleased section for the next release', () => {
   const changelog = readFileSync(path.join(PROJECT_ROOT, 'CHANGELOG.md'), 'utf8');
 
-  assert.ok(
-    changelog.includes(`### Version ${version} (TBD)`) || changelog.includes(`### Version ${version} (`),
-    `CHANGELOG.md has no section for manifest version ${version}`
-  );
+  assert.ok(changelog.includes('### Unreleased'), 'CHANGELOG.md has no Unreleased section');
 });
