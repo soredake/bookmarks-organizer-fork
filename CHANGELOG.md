@@ -1,5 +1,9 @@
 ### Unreleased
 
+#### Notable Changes
+
+- Firefox for Android now requires version 142 or later.
+
 ---
 
 ### Version 4.2.0 (2026-12-14)

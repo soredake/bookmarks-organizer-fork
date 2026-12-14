@@ -16,7 +16,7 @@ With the Bookmarks Organizer, it's easy to put order in your bookmarks. The Book
 bookmarks, redirects, duplicates and more!
 
 **Bookmarks Organizer is a WebExtension and compatible with Firefox Browser 60 and higher (Firefox Browser 115 or
-higher is required for the latest version of Bookmarks Organizer).**
+higher is required for the latest version of Bookmarks Organizer, Firefox for Android 142 or higher on Android).**
 
 ### Features
 
