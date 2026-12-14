@@ -32,6 +32,25 @@ test('changelogWithRelease dates the release section', () => {
   assert.ok(updated.includes('### Version 1.0.0 (2020-01-01)'));
 });
 
+test('parseGithubRepository extracts owner and repo from remote URLs', () => {
+  assert.equal(
+    release.parseGithubRepository('https://github.com/soredake/bookmarks-organizer-fork.git'),
+    'soredake/bookmarks-organizer-fork'
+  );
+  assert.equal(
+    release.parseGithubRepository('git@github.com:soredake/bookmarks-organizer-fork.git'),
+    'soredake/bookmarks-organizer-fork'
+  );
+  assert.equal(
+    release.parseGithubRepository('https://github.com/soredake/bookmarks-organizer-fork'),
+    'soredake/bookmarks-organizer-fork'
+  );
+  assert.throws(
+    () => release.parseGithubRepository('https://gitlab.com/owner/repo.git'),
+    /cannot parse a GitHub repository/
+  );
+});
+
 test('changelogWithRelease fails without a release section', () => {
   assert.throws(
     () => release.changelogWithRelease(FIXTURE_CHANGELOG, '4.2.0', '2026-12-13'),

@@ -292,21 +292,51 @@ function changelogWithRelease (text, version, date) {
 }
 
 /**
+ * Extracts the owner/repo pair from a GitHub remote URL.
+ *
+ * gh resolves its default repository from the git remotes, which on a fork with
+ * an upstream remote can pick the upstream repository: pass the result of
+ * `originRepository()` as -R instead of relying on that resolution.
+ *
+ * @param {string} url - an https or ssh remote URL
+ * @returns {string} - the "owner/repo" shorthand
+ */
+function parseGithubRepository (url) {
+  const match = /github\.com[:/]+([^/]+)\/([^/\s]+?)(?:\.git)?$/i.exec(url);
+
+  if (!match) {
+    throw new Error(`cannot parse a GitHub repository from the remote URL: ${url}`);
+  }
+
+  return `${match[1]}/${match[2]}`;
+}
+
+/**
+ * Returns the owner/repo of the origin remote.
+ *
+ * @returns {string} - the "owner/repo" shorthand
+ */
+function originRepository () {
+  return parseGithubRepository(run('git', ['remote', 'get-url', 'origin'], { capture : true }));
+}
+
+/**
  * Waits until the release workflow run for a commit appears and watches it to completion.
  *
  * @param {string} headSha - the commit sha the tag points at
+ * @param {string} repository - the owner/repo the run belongs to
  * @returns {void}
  */
-function waitForWorkflowRun (headSha) {
+function waitForWorkflowRun (headSha, repository) {
   for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
     const runs = JSON.parse(run('gh', [
-      'run', 'list', '--workflow', 'release.yml', '--limit', '10', '--json', 'databaseId,headSha'
+      'run', 'list', '-R', repository, '--workflow', 'release.yml', '--limit', '10', '--json', 'databaseId,headSha'
     ], { capture : true }));
     const match = runs.find((entry) => entry.headSha === headSha);
 
     if (match) {
       process.stdout.write(`\n=== watching workflow run ${match.databaseId} ===\n`);
-      run('gh', ['run', 'watch', String(match.databaseId), '--exit-status']);
+      run('gh', ['run', 'watch', String(match.databaseId), '-R', repository, '--exit-status']);
 
       return;
     }
@@ -328,11 +358,12 @@ function publish (version, branch) {
   run('git', ['push', 'origin', branch]);
   run('git', ['push', 'origin', `v${version}`]);
 
+  const repository = originRepository();
   const headSha = run('git', ['rev-parse', 'HEAD'], { capture : true });
 
-  waitForWorkflowRun(headSha);
+  waitForWorkflowRun(headSha, repository);
 
-  const releaseUrl = run('gh', ['release', 'view', `v${version}`, '--json', 'url', '-q', '.url'], { capture : true });
+  const releaseUrl = run('gh', ['release', 'view', `v${version}`, '-R', repository, '--json', 'url', '-q', '.url'], { capture : true });
 
   process.stdout.write(`\nrelease published: ${releaseUrl}\n`);
 }
@@ -484,4 +515,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { changelogWithRelease, isNewer, parseArguments };
+module.exports = { changelogWithRelease, isNewer, parseArguments, parseGithubRepository };
