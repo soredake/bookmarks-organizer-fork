@@ -3,7 +3,9 @@
 <img src="src/images/logo-large.png" alt="Logo" width="400" border="0" />
 
 _This is a community fork of [Bookmarks Organizer](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/)
-by Sören Hentzschel, continued under the Mozilla Public License 2.0. See [Fork features](#fork-features) below._
+by Sören Hentzschel, continued under the Mozilla Public License 2.0. The current maintainer is
+[soredake](https://github.com/soredake); [cadeyrn](https://github.com/cadeyrn) (Sören Hentzschel) is the previous
+maintainer. See [Fork features](#fork-features) below._
 
 ## Support the development
 
@@ -76,7 +78,7 @@ It is also possible to start individual tests directly via the address bar:
 ### Planned features
 
 You can find the roadmap and request new features in the
-[issues tracker](https://github.com/cadeyrn/bookmarks-organizer/issues).
+[issues tracker](https://github.com/soredake/bookmarks-organizer-fork/issues).
 
 ### Languages
 
