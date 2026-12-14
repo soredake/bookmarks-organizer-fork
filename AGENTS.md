@@ -156,6 +156,9 @@ parity. When adding a source file that `background.js` depends on, load it in th
 - AMO publishing is the `amo` job in `release.yml`: `npm run amo` signs via `web-ext sign` and
   submits with `WEB_EXT_API_KEY`/`WEB_EXT_API_SECRET` (repository secrets). It is idempotent —
   it exits early when the AMO listing already carries the manifest version.
+- The first AMO submission needs the listing to exist in the Developer Hub (name, summary,
+  description, license, support/homepage): `web-ext sign` uploads a version to an existing listing,
+  and a listing created on the fly by the API is rejected for missing that metadata.
 - CI: `build.yml` lints/tests/packages on every push; `test.yml` adds the same gates on Node 22
   plus archive and release-note checks on pull requests; `release.yml` publishes on `v<version>`
   and then submits the signed build to AMO.
