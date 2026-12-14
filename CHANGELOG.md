@@ -2,6 +2,7 @@
 
 #### Notable Changes
 
+- Firefox now requires version 140 or later.
 - Firefox for Android now requires version 142 or later.
 
 ---
