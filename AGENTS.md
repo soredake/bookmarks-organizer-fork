@@ -26,7 +26,8 @@ node --test test/background.test.js
 ```
 
 Manual testing: `cd src && web-ext run --firefox=nightly` (also `run:beta`, `run:stable`,
-`run:esr`). The extension's UI is `html/ui.html`, opened as a tab; settings are
+`run:esr`, which points at the macOS ESR application path — adjust `--firefox` elsewhere). The extension's UI is
+`html/ui.html`, opened as a tab; settings are
 `html/options.html`. `about:debugging` → temporary add-on is an alternative.
 
 ## Repository map
@@ -40,7 +41,7 @@ src/
   images/                  icon + UI artwork
   _locales/<locale>/       messages.json (en is canonical, 17 translations)
   js/core/status.js        STATUS constants shared by background and UI
-  js/core/background.js    scan engine, bookmark events, FlareSolverr, messaging (~3.1k lines)
+  js/core/background.js    scan engine, bookmark events, FlareSolverr, messaging (~2.8k lines)
   js/core/ui.js            results page controller and DOM rendering
   js/core/options.js       settings page controller
   js/lib/i18n.js           data-i18n translation of text, placeholders, titles, aria-labels
@@ -160,7 +161,9 @@ parity. When adding a source file that `background.js` depends on, load it in th
   to the dated heading for the manifest version, commits that as `release: <version>`,
   tags `v<version>`, pushes branch and tag, and creates the GitHub release from the CHANGELOG
   section. `--check` runs the gates only, `--dry-run` prints the plan, `--yes` skips the prompt.
-  The release commit must already be pushed before the tag is created, so a dirty tree fails early.
+  A dirty tree fails before the release commit is made: the run commits the changelog itself, so
+  uncommitted work would be swept into that commit. The commit and the tag stay local until the
+  run pushes the branch, then the tag.
 - AMO publishing is the `amo` job in `release.yml`: `npm run amo` signs via `web-ext sign` and
   submits with `WEB_EXT_API_KEY`/`WEB_EXT_API_SECRET` (repository secrets). It is idempotent —
   it exits early when the AMO listing already carries the manifest version.
