@@ -184,3 +184,7 @@ parity. When adding a source file that `background.js` depends on, load it in th
 - `Shift+F11` was the old shortcut; it conflicts with Firefox's exit-fullscreen, so the default is
   now `Alt+Shift+B`.
 - Generated docs (`docs/`) are not tracked; do not commit them.
+- AMO's validator reports `ANDROID_INCOMPATIBLE_API` against the `gecko.strict_min_version`
+  floor, not `gecko_android`; raising the Android floor alone leaves that warning until the
+  desktop floor also covers the API. `data_collection_permissions` is required by AMO and
+  needs Firefox 140 (Android 142), so those are the declared floors.
