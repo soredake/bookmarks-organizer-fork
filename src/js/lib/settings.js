@@ -57,7 +57,7 @@ const SETTINGS = {
    * @returns {int} - the normalized value
    */
   normalizePositiveInteger (value, fallback) {
-    const parsedValue = parseInt(value);
+    const parsedValue = parseInt(value, 10);
 
     return Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : fallback;
   },
@@ -71,7 +71,7 @@ const SETTINGS = {
    * @returns {int} - the normalized value
    */
   normalizeNonNegativeInteger (value, fallback) {
-    const parsedValue = parseInt(value);
+    const parsedValue = parseInt(value, 10);
 
     return Number.isInteger(parsedValue) && parsedValue >= 0 ? parsedValue : fallback;
   },

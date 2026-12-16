@@ -473,8 +473,8 @@ const ui = {
       message : 'finished',
       mode : ui.mode,
       bookmarks : ui.partialBookmarks,
-      totalBookmarks : parseInt(elTotalBookmarks.textContent) || 0,
-      checkedBookmarks : parseInt(elCheckedBookmarks.textContent) || 0,
+      totalBookmarks : parseInt(elTotalBookmarks.textContent, 10) || 0,
+      checkedBookmarks : parseInt(elCheckedBookmarks.textContent, 10) || 0,
       bookmarksErrors : ui.errors,
       bookmarksWarnings : ui.warnings,
       disableConfirmations : ui.disableConfirmations,
@@ -1239,7 +1239,7 @@ const ui = {
     // The number of total bookmarks will automatically be reduced by one in the onRemoved handler in background.js.
     // We also want to reduce the number of checked bookmarks so that there will never be more checked than total
     // bookmarks.
-    const checked = Math.max(0, (parseInt(elCheckedBookmarks.textContent) || 0) - 1);
+    const checked = Math.max(0, (parseInt(elCheckedBookmarks.textContent, 10) || 0) - 1);
     elCheckedBookmarks.textContent = checked.toString();
 
     if (ui.mode === 'broken-bookmarks') {
