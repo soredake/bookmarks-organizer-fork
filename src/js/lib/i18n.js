@@ -54,7 +54,7 @@ const i18n = {
 
       parts.forEach((part) => {
         if ((/{\d+}/).test(part)) {
-          const index = parseInt(part.slice(1));
+          const index = parseInt(part.slice(1), 10);
           const child = children[index];
 
           if (child) {
