@@ -2,15 +2,9 @@
 
 <img src="src/images/logo-large.png" alt="Logo" width="400" border="0" />
 
-_This is a community fork of [Bookmarks Organizer](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/)
-by Sören Hentzschel, continued under the Mozilla Public License 2.0. The current maintainer is
-[soredake](https://github.com/soredake); [cadeyrn](https://github.com/cadeyrn) (Sören Hentzschel) is the previous
-maintainer. See [Fork features](#fork-features) below._
-
-## Support the development
-
-**Please consider making [a donation](https://www.paypal.com/paypalme/agenedia/) to support the further development of
-Bookmarks Organizer. Thank you very much!**
+_This is a community fork of [Bookmarks Organizer](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/),
+continued under the Mozilla Public License 2.0. The current maintainer is
+[soredake](https://github.com/soredake). See [Fork features](#fork-features) below._
 
 ## Description
 
