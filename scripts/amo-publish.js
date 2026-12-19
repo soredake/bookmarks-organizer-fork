@@ -40,7 +40,7 @@ const LISTING_METADATA = {
     'Bookmarks Organizer Fork finds no longer working bookmarks, redirects, duplicates and',
     'bookmarks without a name, and offers to repair them.',
     '',
-    'This add-on is a community-maintained fork of Bookmarks Organizer by Sören Hentzschel,',
+    'This add-on is a community-maintained fork of Bookmarks Organizer,',
     'continued under the Mozilla Public License 2.0. The fork adds:',
     '',
     '- configurable request controls: the maximum number of simultaneous checks, the delay',

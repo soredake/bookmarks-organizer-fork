@@ -40,7 +40,7 @@
   Cloudflare challenge are sent to a configured FlareSolverr instance
 - added request controls for the maximum number of simultaneous requests, the delay between requests, and separate
   timeouts for direct (30 s) and FlareSolverr (120 s) requests, fixes
-  [#242](https://github.com/cadeyrn/bookmarks-organizer/issues/242)
+  #242
 - added retry logic for transient network failures, pauses rate-limited hosts, and shows the browser's network error
   codes when a request fails
 - redirects are now followed, and their final destination is shown instead of a misleading HTTP 200
@@ -53,7 +53,7 @@
 - the control bar buttons now use sentence case and share one styling
 - the keyboard shortcut is now `Alt+Shift+B`; the old `Shift+F11` conflicted with leaving full screen
 - worked around a Firefox bug that caused a missing menu item in the tools menu under certain circumstances, fixes
-  [#240](https://github.com/cadeyrn/bookmarks-organizer/issues/240)
+  #240
 - result links now only open http, https, ftp and place URLs, and action links are keyboard reachable
 - the "Load favicons" option now warns that the tabs it opens load with your cookies and logins
 - the tools menu entry is created once and recreated automatically when Firefox reports it missing
@@ -62,7 +62,7 @@
 #### Code Quality
 
 - removed no longer needed workaround for Firefox 117 compatibility, fixes
-  [#230](https://github.com/cadeyrn/bookmarks-organizer/issues/230)
+  #230
 - added a shared settings module so the background script and the options page cannot drift apart
 - precompiled the skip list, serialized whitelist writes, capped stored FlareSolverr debug bodies and removed dead code
 - linted HTML scripts now fail CI on findings, and locale files are checked for missing or empty strings
@@ -71,7 +71,7 @@
 
 #### Notable Changes
 
-- changed copyright year from 2023 to 2024, fixes [#241](https://github.com/cadeyrn/bookmarks-organizer/issues/241)
+- changed copyright year from 2023 to 2024, fixes #241
 - this is the first release of the community fork, which continues the project under the Mozilla Public License 2.0
 - renamed the add-on to "Bookmarks Organizer Fork" to distinguish it from the original listing on addons.mozilla.org
 
@@ -101,7 +101,7 @@
 
 - A change in Firefox 117 caused the Bookmarks Organizer to stop working correctly for users with many bookmarks. A
   workaround has been implemented to make the add-on compatible with Firefox 117, fixes
-  [#229](https://github.com/cadeyrn/bookmarks-organizer/issues/229) (Thanks, rpl!)
+  #229 (Thanks, rpl!)
 
 #### Dependencies
 
@@ -109,7 +109,7 @@
 - updated eslint-plugin-compat from version 4.1.4 to 4.2.0
 - updated stylelint from version 15.10.2 to 15.10.3
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v4.1.0...v4.1.1)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v4.1.0...v4.1.1)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-4.1.1)
 
 ---
@@ -118,30 +118,30 @@
 
 #### Enhancements
 
-- **added dark mode support**, fixes [#206](https://github.com/cadeyrn/bookmarks-organizer/issues/206)
+- **added dark mode support**, fixes #206
 - confirmation dialogs can now be confirmed with the Enter key. Aborting with the Esc key was already possible. Fixes
-  [#205](https://github.com/cadeyrn/bookmarks-organizer/issues/205)
+  #205
 - added facebook.com to the internal skip list because Facebook prevents checking of its website, fixes
-  [#213](https://github.com/cadeyrn/bookmarks-organizer/issues/213)
+  #213
 
 #### Bugfixes
 
 - fixed a massive memory increase and high CPU usage that could even lead to a Firefox crash when importing many
-  bookmarks, fixes [#209](https://github.com/cadeyrn/bookmarks-organizer/issues/209)
+  bookmarks, fixes #209
 
 #### Code Quality
 
 - removed the deprecated browser_style manifest key, fixes
-  [#221](https://github.com/cadeyrn/bookmarks-organizer/issues/221)
-- optimized image files to save a few bytes, fixes [#220](https://github.com/cadeyrn/bookmarks-organizer/issues/220)
-- make use of CSS variables for colors, fixes [#222](https://github.com/cadeyrn/bookmarks-organizer/issues/222)
-- use inset property in CSS, fixes [#219](https://github.com/cadeyrn/bookmarks-organizer/issues/219)
-- don't use background shorthand in CSS, fixes [#223](https://github.com/cadeyrn/bookmarks-organizer/issues/223)
+  #221
+- optimized image files to save a few bytes, fixes #220
+- make use of CSS variables for colors, fixes #222
+- use inset property in CSS, fixes #219
+- don't use background shorthand in CSS, fixes #223
 
 #### Notable Changes
 
 - bumped the minimum required Firefox version to Firefox 115, fixes
-  [#218](https://github.com/cadeyrn/bookmarks-organizer/issues/218)
+  #218
 
 #### Translations
 
@@ -159,7 +159,7 @@
 - updated stylelint-order from version 6.0.1 to 6.0.3
 - updated web-ext from version 7.5.0 to 7.6.2
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v4.0.1...v4.1.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v4.0.1...v4.1.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-4.1.0)
 
 ---
@@ -170,7 +170,7 @@
 
 - Due to a behaviour change in Manifest v3, checking for broken bookmarks in Bookmarks Organizer 4.0 no longer worked
   for sites that are not available through https://. This issue was fixed, fixes
-  [#201](https://github.com/cadeyrn/bookmarks-organizer/issues/201)
+  #201
 
 #### Translations
 
@@ -181,7 +181,7 @@
 - updated eslint from version 8.31.0 to 8.32.0
 - updated web-ext from version 7.4.0 to 7.5.0
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v4.0.0...v4.0.1)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v4.0.0...v4.0.1)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-4.0.1)
 
 ---
@@ -191,39 +191,39 @@
 #### Notable Changes
 
 - **Bookmarks Organizer now uses Manifest v3**, fixes
-  [#181](https://github.com/cadeyrn/bookmarks-organizer/issues/181)
+  #181
 - **Bookmarks Organizer now asks at runtime for permission** to access all website data if permission is not granted.
   The permission is technically needed to check for broken bookmarks. Therefore, the permission is no longer
   needed for installation as well as not for using the other modes. Bookmarks Organizer also reacts to permission
-  changes via the add-ons manager, fixes [#190](https://github.com/cadeyrn/bookmarks-organizer/issues/190)
+  changes via the add-ons manager, fixes #190
 - bumped the minimum required Firefox version to Firefox 109, fixes
-  [#170](https://github.com/cadeyrn/bookmarks-organizer/issues/170)
+  #170
 - the loading animation no longer appears if the Bookmarks Organizer takes less than 500ms to be ready, fixes
-  [#189](https://github.com/cadeyrn/bookmarks-organizer/issues/189)
+  #189
 - the button to check for broken bookmarks is now disabled if there are no bookmarks, fixes
-  [#191](https://github.com/cadeyrn/bookmarks-organizer/issues/191)
+  #191
 - removed input.mozilla.org and testpilot.firefox.com from internal skip list because these domains are no longer part
-  of extensions.webextensions.restrictedDomains, fixes [#173](https://github.com/cadeyrn/bookmarks-organizer/issues/173)
+  of extensions.webextensions.restrictedDomains, fixes #173
 - removed the outline from input fields because we have our own focus design, fixes
-  [#175](https://github.com/cadeyrn/bookmarks-organizer/issues/175)
-- changed copyright year from 2019 to 2023, fixes [#169](https://github.com/cadeyrn/bookmarks-organizer/issues/169)
+  #175
+- changed copyright year from 2019 to 2023, fixes #169
 
 #### Bugfixes
 
 - If a bookmarks folder with more than one bookmark was removed the counter of the Bookmarks Organizer only decreased
-  by one, fixes [#192](https://github.com/cadeyrn/bookmarks-organizer/issues/192)
+  by one, fixes #192
 - If a bookmark was added while a check for broken bookmarks was already in progress the check never finished, fixes
-  [#112](https://github.com/cadeyrn/bookmarks-organizer/issues/112)
+  #112
 
 #### Code Quality
 
 - replaced the translation mechanism with the newest version to share more code with other extensions and improve the
-  maintainability, fixes [#174](https://github.com/cadeyrn/bookmarks-organizer/issues/174)
-- removed code for Firefox below version 61, fixes [#172](https://github.com/cadeyrn/bookmarks-organizer/issues/172)
-- replaced deprecated method call, fixes [#168](https://github.com/cadeyrn/bookmarks-organizer/issues/168)
-- fixed some code style issues and typos, fixes [#171](https://github.com/cadeyrn/bookmarks-organizer/issues/171)
+  maintainability, fixes #174
+- removed code for Firefox below version 61, fixes #172
+- replaced deprecated method call, fixes #168
+- fixed some code style issues and typos, fixes #171
 - removed -moz- vendor prefixes in CSS code where possible, fixes
-  [#198](https://github.com/cadeyrn/bookmarks-organizer/issues/198)
+  #198
 
 #### Translations
 
@@ -253,7 +253,7 @@
 - updated stylelint-order from version 2.0.0 to 6.0.1
 - updated web-ext from version 2.9.3 to 7.4.0
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v3.1.0...v4.0.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v3.1.0...v4.0.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-4.0.0)
 
 ---
@@ -265,15 +265,15 @@
 - changed native confirmation dialogs to a custom implementation which looks better and does not have the checkbox
   to prevent further dialogs. Checking this checkbox caused problems because it was not in sync with Bookmarks
   Organizer's internal state. The new implementation will also be the foundation for future improvements, fixes
-  [#82](https://github.com/cadeyrn/bookmarks-organizer/issues/82)
+  #82
 - enabling or disabling the confirmation dialogs now has an immediate effect. It is no longer necessary to run the
   check for broken bookmarks again after changing this option, fixes
-  [#103](https://github.com/cadeyrn/bookmarks-organizer/issues/103)
+  #103
 
 #### Bugfixes
 
 - fixed a bug that caused newly created bookmarks not to appear in the results list when rechecking for broken bookmarks
-  without reloading the user interface, fixes [#104](https://github.com/cadeyrn/bookmarks-organizer/issues/104)
+  without reloading the user interface, fixes #104
 
 #### Translations
 
@@ -284,7 +284,7 @@
 - updated eslint from version 5.11.1 to 5.12.1
 - updated stylelint from version 9.9.0 to 9.10.1 and added one new rule
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v3.0.0...v3.1.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v3.0.0...v3.1.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-3.1.0)
 
 ---
@@ -294,9 +294,9 @@
 #### Enhancements
 
 - **added whitelist feature to exclude bookmarks from future broken bookmark checks!**, fixes
-  [#11](https://github.com/cadeyrn/bookmarks-organizer/issues/11)
+  #11
 - added some Mozilla domains to the internal skip list because these domains cannot be checked for security reasons,
-  fixes [#76](https://github.com/cadeyrn/bookmarks-organizer/issues/76)
+  fixes #76
 - improved reliability of broken bookmark check
 - added internal option to disable the skip list for testing purposes
 - Firefox 61+: The number of bookmarks is now updated immediately when a bookmark is added. This feature was disabled
@@ -306,8 +306,8 @@
 #### Bugfixes
 
 - the mass action buttons for repairing all redirects or removing all broken bookmarks were not shown under some
-  circumstances, fixes [#85](https://github.com/cadeyrn/bookmarks-organizer/issues/85)
-- some of the address bar commands were broken, fixes [#74](https://github.com/cadeyrn/bookmarks-organizer/issues/74)
+  circumstances, fixes #85
+- some of the address bar commands were broken, fixes #74
 - fixed error in browser console "Unknown localization message omnibox_command_check_organizer" when using the
   address bar commands
 
@@ -335,7 +335,7 @@
 
 **Minimum required Firefox version is Firefox 60 now.**
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v2.0.0...v3.0.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v2.0.0...v3.0.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-3.0.0)
 
 ---
@@ -347,35 +347,35 @@
 - **Bookmarks Organizer no longer fails for some users to complete the check for broken bookmarks! A new mechanism has
   been implemented that terminates any request if it take too much time to get an answer from the server**. That's why
   Firefox 59 or higher is required beginning with version 2.0.0, fixes
-  [#17](https://github.com/cadeyrn/bookmarks-organizer/issues/17)
+  #17
 - **a request throttling mechanism has been implemented to ensure that Firefox does not simultaneously execute too many
   requests at any time.** With many bookmarks, this can extend the duration of the check for broken bookmarks, but on
   the other hand it ensures that fewer working bookmarks will be reported as broken, fixes
-  [#72](https://github.com/cadeyrn/bookmarks-organizer/issues/72)
+  #72
 - **the second bookmark check via another request method was not executed under certain circumstances, caused that some
   working bookmarks were reported as broken. This does not happen anymore**, fixes
-  [#36](https://github.com/cadeyrn/bookmarks-organizer/issues/36)
+  #36
 - the check for duplicates and the check for bookmarks without name no longer list bookmark separators, fixes
-  [#61](https://github.com/cadeyrn/bookmarks-organizer/issues/61)
+  #61
 - bookmark separators are no longer added to the total number of bookmarks, fixes
-  [#70](https://github.com/cadeyrn/bookmarks-organizer/issues/70)
+  #70
 - added a menu item to the tools menu to open the user interface, fixes
-  [#65](https://github.com/cadeyrn/bookmarks-organizer/issues/65)
+  #65
 - changed keyboard shortcut to Shift + F11 to avoid a conflict with a built-in shortcut, fixes
-  [#67](https://github.com/cadeyrn/bookmarks-organizer/issues/67)
+  #67
 - when deleting a bookmark, not only the total number of bookmarks will be reduced, but also the number of checked
   bookmarks, so that the number of checked bookmarks can never be larger than the total number of bookmarks
 - the performance of several parts of the add-on has been lightly improved
-- reduced file size of the logo, fixes [#66](https://github.com/cadeyrn/bookmarks-organizer/issues/66)
+- reduced file size of the logo, fixes #66
 
 #### Bugfixes
 
 - **the progress animation didn't stop after checking for duplicates, caused that it was also not possible to delete
-  duplicate bookmarks**, fixes [#48](https://github.com/cadeyrn/bookmarks-organizer/issues/48)
+  duplicate bookmarks**, fixes #48
 - setting for disabling confirmation prompts did not work for duplicates check, fixes
-  [#68](https://github.com/cadeyrn/bookmarks-organizer/issues/68)
+  #68
 - filter checkboxes and search field were not resetted when checking for broken bookmarks a second time, fixes
-  [#73](https://github.com/cadeyrn/bookmarks-organizer/issues/73)
+  #73
 
 #### Translations
 
@@ -408,39 +408,39 @@
 
 **Minimum required Firefox version is Firefox 59 now.**
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.3.0...v2.0.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.3.0...v2.0.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-2.0.0)
 
 ---
 
-### [Version 1.3.0](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.3.0) (2017-06-21)
+### Version 1.3.0 (2017-06-21)
 
 #### Enhancements
 
 - new option to disable the confirmation dialogs (you can find it in the add-on's settings), fixes
-  [#29](https://github.com/cadeyrn/bookmarks-organizer/issues/29)
+  #29
 - make HEAD requests instead of GET requests for better performance and fall back to GET,
-  fixes [#33](https://github.com/cadeyrn/bookmarks-organizer/issues/33)
+  fixes #33
 
 #### Dependencies
 
 - updated stylelint from version 7.10.1 to 7.11.0 and added new stylelint rule
 - updated stylelint-order from version 0.4.4 to 0.5.0
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.2.0...v1.3.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.2.0...v1.3.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-1.3.0)
 
 ---
 
-### [Version 1.2.0](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.2.0) (2017-06-03)
+### Version 1.2.0 (2017-06-03)
 
 #### Enhancements
 
 - refreshed design based on user feedback, including new logo, new header style and more compact header,
-  fixes [#13](https://github.com/cadeyrn/bookmarks-organizer/issues/13),
-  [#20](https://github.com/cadeyrn/bookmarks-organizer/issues/20),
-  [#21](https://github.com/cadeyrn/bookmarks-organizer/issues/21) and
-  [#22](https://github.com/cadeyrn/bookmarks-organizer/issues/22)
+  fixes #13,
+  #20,
+  #21 and
+  #22
 
 #### Translations
 
@@ -453,27 +453,27 @@
 
 **Thanks to [Ura Design](https://ura.design/) for the new logo!**
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.1.0...v1.2.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.1.0...v1.2.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-1.2.0)
 
 ---
 
-### [Version 1.1.0](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.1.0) (2017-05-28)
+### Version 1.1.0 (2017-05-28)
 
 #### Enhancements
 
-- preserve the hash for redirects, fixes [#24](https://github.com/cadeyrn/bookmarks-organizer/issues/24)
+- preserve the hash for redirects, fixes #24
 - performance optimization for protocol check
 
 #### Bugfixes
 
 - when checking for bookmarks without a name for some users the default bookmark places were listed,
-  fixes [#3](https://github.com/cadeyrn/bookmarks-organizer/issues/3)
+  fixes #3
 - ignore old google groups urls in broken bookmark check because it's not possible to determine the correct
-  redirect url for technical reasons, fixes [#25](https://github.com/cadeyrn/bookmarks-organizer/issues/25)
+  redirect url for technical reasons, fixes #25
 - don't get into a broken state if there are no bookmarks, fixes
-  [#17](https://github.com/cadeyrn/bookmarks-organizer/issues/17)
-- fixed broken debug setting, fixes [#27](https://github.com/cadeyrn/bookmarks-organizer/issues/27)
+  #17
+- fixed broken debug setting, fixes #27
 
 #### Translations
 
@@ -483,34 +483,34 @@
 
 - updated eslint-plugin-compat from version 1.0.2 to 1.0.3
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.6...v1.1.0)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.6...v1.1.0)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-1.1.0)
 
 ---
 
-### [Version 1.0.6](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.6) (2017-05-20)
+### Version 1.0.6 (2017-05-20)
 
 #### Bugfixes
 
 - reverted "removed not needed permission from manifest"
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.5...v1.0.6)<br />
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.5...v1.0.6)<br />
 [Download Signed WebExtension](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/versions/?page=1#version-1.0.6)
 
 ---
 
-### [Version 1.0.5](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.5) (2017-05-13)
+### Version 1.0.5 (2017-05-13)
 
 #### Enhancements
 
 - use Mozilla's new Zilla font for the logo
 - removed not needed permission from manifest
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.4...v1.0.5)
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.4...v1.0.5)
 
 ---
 
-### [Version 1.0.4](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.4) (2017-05-10)
+### Version 1.0.4 (2017-05-10)
 
 #### Bugfixes
 
@@ -526,11 +526,11 @@
 
 - added no-unsanitized plugin for ESLint
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.3...v1.0.4)
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.3...v1.0.4)
 
 ---
 
-### [Version 1.0.3](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.3) (2017-05-04)
+### Version 1.0.3 (2017-05-04)
 
 #### Bugfixes
 
@@ -541,11 +541,11 @@
 - updated stylelint-order from version 0.4.3 to 0.4.4
 - updated web-ext from version 1.9.0 to 1.9.1
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.2...v1.0.3)
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.2...v1.0.3)
 
 ---
 
-### [Version 1.0.2](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.2) (2017-05-01)
+### Version 1.0.2 (2017-05-01)
 
 #### Code Quality
 
@@ -555,11 +555,11 @@
 
 - updated web-ext from version 1.8.1 to 1.9.0
 
-[All Changes](https://github.com/cadeyrn/bookmarks-organizer/compare/v1.0.1...v1.0.2)
+[All Changes](https://github.com/soredake/bookmarks-organizer-fork/compare/v1.0.1...v1.0.2)
 
 ---
 
-### [Version 1.0.1](https://github.com/cadeyrn/bookmarks-organizer/releases/tag/v1.0.1) (2017-04-19)
+### Version 1.0.1 (2017-04-19)
 
 - initial release for [addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/bookmarks-organizer/)
 
