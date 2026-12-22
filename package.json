@@ -30,7 +30,7 @@
     "eslint-plugin-promise": "7.3.0",
     "eslint-plugin-sort-requires": "2.1.0",
     "eslint-plugin-xss": "0.1.12",
-    "globals": "15.15.0",
+    "globals": "17.15.0",
     "htmllint": "0.8.0",
     "jsdoc": "4.0.5",
     "jsdoc-strip-async-await": "0.1.0",
